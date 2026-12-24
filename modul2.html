@@ -2,43 +2,54 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KAR Security — Surat & Paket</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
-    :root { --navy:#0f172a; --blue:#2563eb; --bg:#f4f6f9; --card:#fff; --line:#e2e8f0; --muted:#64748b; --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-press:cubic-bezier(0.2,0,0,1); --dur-press:110ms; --dur-ui:260ms; }
+    :root {
+      --navy:#0f172a; --bca:#00529c; --bca-dark:#003b73; --blue:#2563eb;
+      --bg:#f1f5f9; --card:#fff; --line:#e2e8f0; --muted:#64748b;
+      --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-press:cubic-bezier(0.2,0,0,1);
+      --dur-press:110ms; --dur-ui:260ms;
+    }
     * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--navy); }
-    .topbar { background:var(--navy); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:20; }
-    .wrap { max-width:1240px; margin:20px auto; padding:0 16px; }
+    body { margin:0; background:var(--bg); color:var(--navy); padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+    .topbar { background:linear-gradient(135deg,var(--bca-dark),var(--bca)); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:20; }
+    .wrap { max-width:1240px; margin:16px auto; padding:0 14px; }
     .grid { display:grid; grid-template-columns:410px 1fr; gap:16px; align-items:start; }
     @media (max-width:980px) { .grid { grid-template-columns:1fr; } }
-    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; transform-origin:top center; animation:enterUp var(--dur-ui) var(--ease-out) backwards; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; transform-origin:top center; animation:enterUp var(--dur-ui) var(--ease-out) backwards; }
     .box h3 { margin:0 0 12px; font-size:15px; padding-bottom:8px; border-bottom:1px solid var(--line); }
     .fg { margin-bottom:10px; }
     label.lbl { display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:4px; }
-    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; font-size:13px; background:#fff; }
+    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; font-size:13px; background:#fff; transition:border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--bca); box-shadow:0 0 0 3px rgba(0,82,156,0.14); }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .btn { position:relative; overflow:hidden; border:none; border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; -webkit-tap-highlight-color:transparent; user-select:none; transition:transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press); }
+    .btn { position:relative; overflow:hidden; border:none; border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; -webkit-tap-highlight-color:transparent; user-select:none; transform-origin:center; transition:transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press); }
     .btn:active { transform:scale(0.955); filter:brightness(0.92); }
     .btn:focus-visible { outline:2px solid #60a5fa; outline-offset:2px; }
     .btn-primary{background:var(--blue);color:#fff} .btn-wa{background:#15803d;color:#fff} .btn-green{background:#16a34a;color:#fff} .btn-red{background:#fee2e2;color:#b91c1c} .btn-light{background:#e2e8f0;color:var(--navy)}
     .ripple { position:absolute; border-radius:50%; transform:scale(0); background:rgba(255,255,255,0.42); pointer-events:none; animation:rippleOut 420ms var(--ease-out) forwards; }
+    .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:12px; }
     th,td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; }
     .badge { padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
     .wait{background:#fef3c7;color:#b45309} .ok{background:#dcfce7;color:#15803d} .void{background:#fee2e2;color:#b91c1c}
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:6px 10px calc(6px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; z-index:30; }
+    .nav-item { text-decoration:none; color:var(--muted); font-size:10.5px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 4px; border-radius:10px; }
+    .nav-item.active { color:var(--bca); background:#eff6ff; }
     @keyframes enterUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
     @keyframes rippleOut { to { transform:scale(3.2); opacity:0; } }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div><strong>KAR Security — Tahap 2 (Surat, Paket & Makanan)</strong></div>
+    <div><strong>KAR Security — Surat & Paket</strong></div>
     <div class="row">
-      <a class="btn btn-light" href="tahap1.html">← Tahap 1</a>
-      <a class="btn btn-light" href="tahap3.html">Tahap 3 →</a>
-      <button class="btn btn-green" onclick="exportXLSX()">📊 Excel</button>
+      <button type="button" class="btn btn-light" onclick="goBack('modul1.html')">← Kembali</button>
+      <a class="btn btn-light" href="index.html">🏠 Beranda</a>
+      <a class="btn btn-light" href="modul3.html">Tamu →</a>
+      <button type="button" class="btn btn-green" onclick="exportXLSX()">📊 Excel</button>
     </div>
   </header>
 
@@ -48,7 +59,7 @@
       <div class="row">
         <input id="cName" placeholder="Nama / Divisi" style="flex:1;min-width:160px" />
         <input id="cPhone" placeholder="628123456789" style="width:200px" />
-        <button class="btn btn-primary" onclick="addContact()">Simpan WA</button>
+        <button type="button" class="btn btn-primary" onclick="addContact()">Simpan WA</button>
       </div>
     </div>
 
@@ -73,22 +84,31 @@
     </div>
   </main>
 
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Beranda</span></a>
+    <a class="nav-item" href="modul1.html"><span>🚗</span><span>Mobil</span></a>
+    <a class="nav-item active" href="modul2.html"><span>📦</span><span>Paket</span></a>
+    <a class="nav-item" href="modul3.html"><span>🪪</span><span>Tamu</span></a>
+  </nav>
+
   <script>
     const DKEY='kar_v0_deliveries', CKEY='kar_v0_contacts', LOG='kar_v0_audit';
+    const tbody=document.getElementById('rows');
     const readK=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)??JSON.stringify(f));}catch{return f;}};
     const addLog=m=>{const a=readK(LOG,[]);a.unshift({id:'L'+Date.now(),time:new Date().toISOString(),actor:localStorage.getItem('kar_v0_actor')||'Petugas Pos',section:'deliveries',message:m});localStorage.setItem(LOG,JSON.stringify(a.slice(0,1000)));};
+    function goBack(fallback){if(window.history.length>1)window.history.back();else window.location.href=fallback;}
     const waURL=(p,t)=>{const c=(p||'').replace(/\D/g,'');return c?`https://wa.me/${c}?text=${encodeURIComponent(t)}`:'';};
     function openWA(){const u=waURL(dWa.value,`Halo ${dRec.value||'Kantor'}, ada ${dType.value} dari ${dVendor.value||'-'} di pos KAR.`);if(u)window.open(u,'_blank','noopener');}
     function addContact(){const n=cName.value.trim(),p=cPhone.value.replace(/\D/g,'');if(!n||p.length<8)return;const l=readK(CKEY,[]);l.push({id:'C'+Date.now(),name:n,phone:p});localStorage.setItem(CKEY,JSON.stringify(l));cName.value=cPhone.value='';render();}
     dForm.addEventListener('submit',e=>{e.preventDefault();const l=readK(DKEY,[]);l.unshift({id:'D'+Date.now(),arrivedAt:new Date().toISOString(),type:dType.value,vendor:dVendor.value.trim(),recipient:dRec.value.trim(),waPhone:dWa.value.replace(/\D/g,''),note:dNote.value.trim(),status:'MENUNGGU',cancelled:false});localStorage.setItem(DKEY,JSON.stringify(l));addLog(`Kiriman ${dVendor.value} untuk ${dRec.value}`);dForm.reset();render();});
-    function picked(id){const by=prompt('Diambil oleh:');if(!by)return;const l=readK(DKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.status='DIAMBIL';x.pickedBy=by;localStorage.setItem(DKEY,JSON.stringify(l));render();}
-    function voidDel(id){const r=prompt('Alasan batal:');if(!r)return;const l=readK(DKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.cancelled=true;x.cancelReason=r;localStorage.setItem(DKEY,JSON.stringify(l));render();}
+    function picked(id){const by=prompt('Diambil oleh:');if(!by)return;const l=readK(DKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.status='DIAMBIL';x.pickedBy=by;localStorage.setItem(DKEY,JSON.stringify(l));addLog(`Kiriman ${x.vendor} diambil oleh ${by}`);render();}
+    function voidDel(id){const r=prompt('Alasan batal:');if(!r)return;const l=readK(DKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.cancelled=true;x.cancelReason=r;localStorage.setItem(DKEY,JSON.stringify(l));addLog(`Batal kiriman ${x.vendor}: ${r}`);render();}
     function exportXLSX(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(readK(DKEY,[])),'Pengiriman');XLSX.writeFile(wb,'Pengiriman_KAR.xlsx');}
     function render(){
       const cs=readK(CKEY,[]);cSel.innerHTML='<option value="">-- Pilih --</option>'+cs.map(c=>`<option value="${c.phone}">${c.name} (${c.phone})</option>`).join('');
-      rows.innerHTML=readK(DKEY,[]).map(x=>{const u=waURL(x.waPhone,`Halo ${x.recipient}, ada ${x.type} dari ${x.vendor} di pos KAR.`);return`<tr><td>${new Date(x.arrivedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</td><td><b>${x.vendor}</b><br><small>${x.type}</small></td><td>${x.recipient}</td><td><span class="badge ${x.cancelled?'void':x.status==='MENUNGGU'?'wait':'ok'}">${x.cancelled?'VOID':x.status}</span></td><td class="row">${u?`<a class="btn btn-wa" href="${u}" target="_blank" rel="noopener">WA</a>`:''}${!x.cancelled&&x.status==='MENUNGGU'?`<button class="btn btn-green" onclick="picked('${x.id}')">Diambil</button>`:''}${!x.cancelled?`<button class="btn btn-red" onclick="voidDel('${x.id}')">Batal</button>`:''}</td></tr>`;}).join('');
+      tbody.innerHTML=readK(DKEY,[]).map(x=>{const u=waURL(x.waPhone,`Halo ${x.recipient}, ada ${x.type} dari ${x.vendor} di pos KAR.`);return`<tr><td>${new Date(x.arrivedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</td><td><b>${x.vendor}</b><br><small>${x.type}</small></td><td>${x.recipient}</td><td><span class="badge ${x.cancelled?'void':x.status==='MENUNGGU'?'wait':'ok'}">${x.cancelled?'VOID':x.status}</span></td><td class="row">${u?`<a class="btn btn-wa" href="${u}" target="_blank" rel="noopener">WA</a>`:''}${!x.cancelled&&x.status==='MENUNGGU'?`<button class="btn btn-green" onclick="picked('${x.id}')">Diambil</button>`:''}${!x.cancelled?`<button class="btn btn-red" onclick="voidDel('${x.id}')">Batal</button>`:''}</td></tr>`;}).join('');
     }
-    document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());if(navigator.vibrate)navigator.vibrate(10);});
+    document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.nav-item');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());if(navigator.vibrate)navigator.vibrate(10);});
     render();
   </script>
 </body>
