@@ -2,31 +2,36 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KAR Security — Form Keluar/Masuk Kendaraan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KAR Security — Mobil KAR</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    :root { --navy:#0f172a; --blue:#2563eb; --bg:#f4f6f9; --card:#fff; --line:#e2e8f0; --muted:#64748b; --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-press:cubic-bezier(0.2,0,0,1); --dur-press:110ms; --dur-ui:260ms; }
+    :root {
+      --navy:#0f172a; --bca:#00529c; --bca-dark:#003b73; --blue:#2563eb;
+      --bg:#f1f5f9; --card:#fff; --line:#e2e8f0; --muted:#64748b;
+      --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-press:cubic-bezier(0.2,0,0,1);
+      --dur-press:110ms; --dur-ui:260ms;
+    }
     * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--navy); }
-    .topbar { background:var(--navy); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:20; }
-    .wrap { max-width:1240px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns:420px 1fr; gap:16px; align-items:start; }
+    body { margin:0; background:var(--bg); color:var(--navy); padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+    .topbar { background:linear-gradient(135deg,var(--bca-dark),var(--bca)); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:20; }
+    .wrap { max-width:1240px; margin:16px auto; padding:0 14px; display:grid; grid-template-columns:420px 1fr; gap:16px; align-items:start; }
     @media (max-width:980px) { .wrap { grid-template-columns:1fr; } }
-    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; transform-origin:top center; animation:enterUp var(--dur-ui) var(--ease-out) backwards; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; transform-origin:top center; animation:enterUp var(--dur-ui) var(--ease-out) backwards; }
     .box h3 { margin:0 0 12px; font-size:15px; padding-bottom:8px; border-bottom:1px solid var(--line); }
     .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .fg { margin-bottom:11px; }
     label.lbl { display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:4px; }
-    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; font-size:13px; background:#fff; transition:border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,0.12); }
-    .sig { width:100%; height:96px; border:1.5px dashed #94a3b8; border-radius:9px; background:#fff; touch-action:none; display:block; }
-    .cam { background:#0f172a; color:#fff; border-radius:10px; padding:12px; text-align:center; }
+    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; font-size:13px; background:#fff; transition:border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--bca); box-shadow:0 0 0 3px rgba(0,82,156,0.14); }
+    .sig { width:100%; height:96px; border:1.5px dashed #94a3b8; border-radius:10px; background:#fff; touch-action:none; display:block; }
+    .cam { background:#0f172a; color:#fff; border-radius:12px; padding:12px; text-align:center; }
     .cam video { width:100%; max-height:200px; border-radius:8px; display:none; margin-bottom:8px; object-fit:cover; }
     .thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
     .thumbs img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .btn { position:relative; overflow:hidden; border:none; border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; -webkit-tap-highlight-color:transparent; user-select:none; transform-origin:center; transition:transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press); }
+    .btn { position:relative; overflow:hidden; border:none; border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; -webkit-tap-highlight-color:transparent; user-select:none; transform-origin:center; transition:transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press); }
     .btn:active { transform:scale(0.955); filter:brightness(0.92); }
     .btn:focus-visible { outline:2px solid #60a5fa; outline-offset:2px; }
     .btn-primary { background:var(--blue); color:#fff; }
@@ -42,21 +47,25 @@
     .out { background:#fef3c7; color:#b45309; } .in { background:#dcfce7; color:#15803d; } .void { background:#fee2e2; color:#b91c1c; }
     .modal { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:50; padding:20px; overflow-y:auto; }
     .modal.flex { display:flex; align-items:center; justify-content:center; animation:fadeIn 180ms var(--ease-out); }
-    .paper { background:#fff; border:1.5px solid #111; padding:24px; max-width:680px; width:100%; border-radius:8px; transform-origin:center; animation:popIn var(--dur-ui) var(--ease-out); }
+    .paper { background:#fff; border:1.5px solid #111; padding:24px; max-width:680px; width:100%; border-radius:10px; transform-origin:center; animation:popIn var(--dur-ui) var(--ease-out); }
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:6px 10px calc(6px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; z-index:30; }
+    .nav-item { text-decoration:none; color:var(--muted); font-size:10.5px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 4px; border-radius:10px; }
+    .nav-item.active { color:var(--bca); background:#eff6ff; }
     @keyframes enterUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
     @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
     @keyframes popIn { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:scale(1); } }
     @keyframes rippleOut { to { transform:scale(3.2); opacity:0; } }
-    @media print { body * { visibility:hidden; } #printArea,#printArea * { visibility:visible; } .modal { position:static; background:none; padding:0; } }
+    @media print { body * { visibility:hidden; } #printArea,#printArea * { visibility:visible; } .modal { position:static; background:none; padding:0; } .bottom-nav { display:none; } }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div><strong>KAR Security — Keluar/Masuk Kendaraan (Mobil KAR)</strong></div>
+    <div><strong>KAR Security — Mobil KAR</strong></div>
     <div class="row">
-      <a class="btn btn-light" href="index.html">← Hub</a>
-      <a class="btn btn-light" href="moduk2.html">next →</a>
-      <button class="btn btn-green" onclick="exportXLSX()">📊 Excel</button>
+      <button type="button" class="btn btn-light" onclick="goBack('index.html')">← Kembali</button>
+      <a class="btn btn-light" href="index.html">🏠 Beranda</a>
+      <a class="btn btn-light" href="modul2.html">Surat & Paket →</a>
+      <button type="button" class="btn btn-green" onclick="exportXLSX()">📊 Excel</button>
     </div>
   </header>
 
@@ -80,7 +89,12 @@
         <div class="fg"><label class="lbl">Keperluan *</label><input id="keperluan" required /></div>
         <div class="fg"><label class="lbl">BBM Keluar</label><select id="bbm"><option>E</option><option>1/8</option><option>1/4</option><option selected>1/2</option><option>3/4</option><option>F</option></select></div>
         <div class="fg"><label class="lbl">Berita Acara</label><textarea id="ba" rows="2"></textarea></div>
-        <div class="fg"><label class="lbl">Pengguna *</label><input id="pengguna" required /><canvas id="sigCanvas" class="sig" width="380" height="96"></canvas><button type="button" class="btn btn-light" style="margin-top:6px" onclick="sigCtx.clearRect(0,0,380,96)">Hapus TTD</button></div>
+        <div class="fg">
+          <label class="lbl">Pengguna *</label>
+          <input id="pengguna" required />
+          <canvas id="sigCanvas" class="sig" width="380" height="96"></canvas>
+          <button type="button" class="btn btn-light" style="margin-top:6px" onclick="sigCtx.clearRect(0,0,380,96)">Hapus TTD</button>
+        </div>
         <div class="fg">
           <div class="cam">
             <video id="vid" autoplay playsinline></video>
@@ -103,6 +117,13 @@
     </section>
   </main>
 
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Beranda</span></a>
+    <a class="nav-item active" href="modul1.html"><span>🚗</span><span>Mobil</span></a>
+    <a class="nav-item" href="modul2.html"><span>📦</span><span>Paket</span></a>
+    <a class="nav-item" href="modul3.html"><span>🪪</span><span>Tamu</span></a>
+  </nav>
+
   <div class="modal" id="pdfModal">
     <div class="paper">
       <div class="row" style="justify-content:flex-end;margin-bottom:10px">
@@ -119,10 +140,12 @@
 
   <script>
     const KEY='kar_v0_vehicles', LOG='kar_v0_audit';
+    const tbody=document.getElementById('rows');
     let photos=[], stream=null, sigDown=false;
     const sigCtx=sigCanvas.getContext('2d'); sigCtx.lineWidth=2.2;
     const readK=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)??JSON.stringify(f));}catch{return f;}};
     const addLog=m=>{const a=readK(LOG,[]);a.unshift({id:'L'+Date.now(),time:new Date().toISOString(),actor:localStorage.getItem('kar_v0_actor')||'Petugas Pos',section:'vehicles',message:m});localStorage.setItem(LOG,JSON.stringify(a.slice(0,1000)));};
+    function goBack(fallback){if(window.history.length>1)window.history.back();else window.location.href=fallback;}
     const pos=e=>{const r=sigCanvas.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(380/r.width),y:(t.clientY-r.top)*(96/r.height)};};
     sigCanvas.addEventListener('pointerdown',e=>{sigDown=true;const p=pos(e);sigCtx.beginPath();sigCtx.moveTo(p.x,p.y);});
     sigCanvas.addEventListener('pointermove',e=>{if(sigDown){const p=pos(e);sigCtx.lineTo(p.x,p.y);sigCtx.stroke();}});
@@ -136,18 +159,18 @@
       const rec={id:editId.value||'V'+Date.now(),noSurat:noSurat.value.trim(),status:status.value,noPolisi:noPolisi.value.trim().toUpperCase(),kmTerakhir:+kmKeluar.value,tglKeluar:tgl.value,jamKeluar:jam.value,keperluan:keperluan.value.trim(),bensin:bbm.value,beritaAcara:ba.value.trim(),pengguna:pengguna.value.trim(),sig:sigCanvas.toDataURL(),photos:[...photos],actor:localStorage.getItem('kar_v0_actor')||'Petugas Pos',cancelled:false};
       const idx=list.findIndex(x=>x.id===rec.id); if(idx>=0)list[idx]=rec; else list.unshift(rec);
       localStorage.setItem(KEY,JSON.stringify(list)); addLog(`Simpan mobil ${rec.noSurat} (${rec.noPolisi})`);
-      photos=[]; thumbs.innerHTML=''; editId.value=''; vForm.reset(); initDefaults(); render();
+      photos=[]; thumbs.innerHTML=''; editId.value=''; vForm.reset(); sigCtx.clearRect(0,0,380,96); initDefaults(); render();
     });
     function toggleIn(id){const l=readK(KEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.status='MASUK';localStorage.setItem(KEY,JSON.stringify(l));addLog(`Mobil ${x.noPolisi} MASUK`);render();}
     function voidItem(id){const r=prompt('Alasan batal (wajib):');if(!r)return;const l=readK(KEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.cancelled=true;x.cancelReason=r;localStorage.setItem(KEY,JSON.stringify(l));addLog(`Batal ${x.noSurat}: ${r}`);render();}
     function openPDF(id){const x=readK(KEY,[]).find(i=>i.id===id);if(!x)return;pdfBody.innerHTML=`No: <b>${x.noSurat}</b><br>Plat: <b>${x.noPolisi}</b><br>Keluar: ${x.tglKeluar} ${x.jamKeluar}<br>KM: ${x.kmTerakhir} | BBM: ${x.bensin}<br>Keperluan: ${x.keperluan}<br>Pengguna: ${x.pengguna}`;pdfModal.classList.add('flex');}
     function exportXLSX(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(readK(KEY,[])),'Mobil_KAR');XLSX.writeFile(wb,'Mobil_KAR.xlsx');}
     function render(){
-      const k=q.value.toLowerCase(), rows=readK(KEY,[]).filter(x=>!k||`${x.noSurat} ${x.noPolisi} ${x.pengguna}`.toLowerCase().includes(k));
-      this.rows.innerHTML=rows.map(x=>`<tr><td><b>${x.noSurat}</b></td><td><span class="badge ${x.cancelled?'void':x.status==='KELUAR'?'out':'in'}">${x.cancelled?'VOID':x.status}</span></td><td><b>${x.noPolisi}</b></td><td>${x.kmTerakhir} • ${x.bensin}</td><td>${x.pengguna}</td><td class="row"><button class="btn btn-primary" onclick="openPDF('${x.id}')">PDF</button>${!x.cancelled&&x.status==='KELUAR'?`<button class="btn btn-green" onclick="toggleIn('${x.id}')">Masuk</button>`:''}${!x.cancelled?`<button class="btn btn-red" onclick="voidItem('${x.id}')">Batal</button>`:''}</td></tr>`).join('');
+      const k=q.value.toLowerCase(), list=readK(KEY,[]).filter(x=>!k||`${x.noSurat} ${x.noPolisi} ${x.pengguna}`.toLowerCase().includes(k));
+      tbody.innerHTML=list.map(x=>`<tr><td><b>${x.noSurat}</b></td><td><span class="badge ${x.cancelled?'void':x.status==='KELUAR'?'out':'in'}">${x.cancelled?'VOID':x.status}</span></td><td><b>${x.noPolisi}</b></td><td>${x.kmTerakhir} • ${x.bensin}</td><td>${x.pengguna}</td><td class="row"><button class="btn btn-primary" onclick="openPDF('${x.id}')">PDF</button>${!x.cancelled&&x.status==='KELUAR'?`<button class="btn btn-green" onclick="toggleIn('${x.id}')">Masuk</button>`:''}${!x.cancelled?`<button class="btn btn-red" onclick="voidItem('${x.id}')">Batal</button>`:''}</td></tr>`).join('');
     }
     function initDefaults(){const n=new Date();tgl.value=n.toISOString().slice(0,10);jam.value=n.toTimeString().slice(0,5);noSurat.value=String(37766+readK(KEY,[]).length).padStart(6,'0');}
-    document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());if(navigator.vibrate)navigator.vibrate(10);});
+    document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.nav-item');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());if(navigator.vibrate)navigator.vibrate(10);});
     initDefaults(); render();
   </script>
 </body>
