@@ -2,44 +2,55 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KAR Security — Tamu </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KAR Security — Penerimaan Tamu</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
-    :root { --navy:#0f172a; --blue:#2563eb; --bg:#f4f6f9; --card:#fff; --line:#e2e8f0; --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-press:cubic-bezier(0.2,0,0,1); --dur-press:110ms; --dur-ui:260ms; }
+    :root {
+      --navy:#0f172a; --bca:#00529c; --bca-dark:#003b73; --blue:#2563eb;
+      --bg:#f1f5f9; --card:#fff; --line:#e2e8f0; --muted:#64748b;
+      --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-press:cubic-bezier(0.2,0,0,1);
+      --dur-press:110ms; --dur-ui:260ms;
+    }
     * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--navy); }
-    .topbar { background:var(--navy); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:20; }
-    .wrap { max-width:1240px; margin:20px auto; padding:0 16px; }
+    body { margin:0; background:var(--bg); color:var(--navy); padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+    .topbar { background:linear-gradient(135deg,var(--bca-dark),var(--bca)); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:20; }
+    .wrap { max-width:1240px; margin:16px auto; padding:0 14px; }
     .grid { display:grid; grid-template-columns:410px 1fr; gap:16px; align-items:start; }
     @media (max-width:980px) { .grid { grid-template-columns:1fr; } }
-    .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; transform-origin:top center; animation:enterUp var(--dur-ui) var(--ease-out) backwards; }
+    .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; transform-origin:top center; animation:enterUp var(--dur-ui) var(--ease-out) backwards; }
     .box h3 { margin:0 0 12px; font-size:15px; padding-bottom:8px; border-bottom:1px solid var(--line); }
     .fg { margin-bottom:10px; }
     label.lbl { display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:4px; }
-    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; font-size:13px; background:#fff; }
+    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; font-size:13px; background:#fff; transition:border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--bca); box-shadow:0 0 0 3px rgba(0,82,156,0.14); }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
     .thumbs img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
-    .btn { position:relative; overflow:hidden; border:none; border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; -webkit-tap-highlight-color:transparent; user-select:none; transition:transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press); }
+    .btn { position:relative; overflow:hidden; border:none; border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; text-decoration:none; -webkit-tap-highlight-color:transparent; user-select:none; transform-origin:center; transition:transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press); }
     .btn:active { transform:scale(0.955); filter:brightness(0.92); }
     .btn:focus-visible { outline:2px solid #60a5fa; outline-offset:2px; }
     .btn-primary{background:var(--blue);color:#fff} .btn-green{background:#16a34a;color:#fff} .btn-amber{background:#f59e0b;color:#111} .btn-red{background:#fee2e2;color:#b91c1c} .btn-light{background:#e2e8f0;color:var(--navy)}
     .ripple { position:absolute; border-radius:50%; transform:scale(0); background:rgba(255,255,255,0.42); pointer-events:none; animation:rippleOut 420ms var(--ease-out) forwards; }
+    .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:12px; }
     th,td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; }
     .badge { padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
     .in{background:#fef3c7;color:#b45309} .out{background:#dcfce7;color:#15803d} .void{background:#fee2e2;color:#b91c1c}
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:6px 10px calc(6px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; z-index:30; }
+    .nav-item { text-decoration:none; color:var(--muted); font-size:10.5px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 4px; border-radius:10px; }
+    .nav-item.active { color:var(--bca); background:#eff6ff; }
     @keyframes enterUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
     @keyframes rippleOut { to { transform:scale(3.2); opacity:0; } }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div><strong>KAR Security — Tahap 3 (Tamu & Rekap Terfilter)</strong></div>
+    <div><strong>KAR Security — Penerimaan Tamu</strong></div>
     <div class="row">
-      <a class="btn btn-light" href="tahap2.html">← Tahap 2</a>
-      <a class="btn btn-light" href="index.html">Hub</a>
+      <button type="button" class="btn btn-light" onclick="goBack('modul2.html')">← Kembali</button>
+      <a class="btn btn-light" href="index.html">🏠 Beranda</a>
+      <a class="btn btn-light" href="modul2.html">Surat & Paket</a>
     </div>
   </header>
 
@@ -50,7 +61,7 @@
         <input type="date" id="fFrom" style="width:auto" />
         <input type="date" id="fTo" style="width:auto" />
         <select id="fMode" style="width:auto"><option value="ALL">Semua</option><option value="ACTIVE">Aktif</option><option value="VOID">VOID</option></select>
-        <button class="btn btn-green" onclick="exportAllXLSX()">📊 Unduh Rekap</button>
+        <button type="button" class="btn btn-green" onclick="exportAllXLSX()">📊 Unduh Rekap</button>
       </div>
     </div>
 
@@ -75,16 +86,26 @@
     </div>
   </main>
 
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <a class="nav-item" href="index.html"><span>🏠</span><span>Beranda</span></a>
+    <a class="nav-item" href="modul1.html"><span>🚗</span><span>Mobil</span></a>
+    <a class="nav-item" href="modul2.html"><span>📦</span><span>Paket</span></a>
+    <a class="nav-item active" href="modul3.html"><span>🪪</span><span>Tamu</span></a>
+  </nav>
+
   <script>
     const GKEY='kar_v0_guests', VKEY='kar_v0_vehicles', DKEY='kar_v0_deliveries', CKEY='kar_v0_contacts', LOG='kar_v0_audit';
+    const tbody=document.getElementById('rows');
     let ktp=[];
     const readK=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)??JSON.stringify(f));}catch{return f;}};
+    const addLog=m=>{const a=readK(LOG,[]);a.unshift({id:'L'+Date.now(),time:new Date().toISOString(),actor:localStorage.getItem('kar_v0_actor')||'Petugas Pos',section:'guests',message:m});localStorage.setItem(LOG,JSON.stringify(a.slice(0,1000)));};
+    function goBack(fallback){if(window.history.length>1)window.history.back();else window.location.href=fallback;}
     const inRange=(d,a,b)=>{if(!a&&!b)return true;const x=String(d||'').slice(0,10);return(!a||x>=a)&&(!b||x<=b);};
     const matchM=(i,m)=>m==='ACTIVE'?!i.cancelled:m==='VOID'?!!i.cancelled:true;
     function addKTP(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=im.width>800?800/im.width:1;c.width=im.width*s;c.height=im.height*s;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,c.height-24,c.width,24);x.fillStyle='#facc15';x.font='bold 12px monospace';x.fillText('KTP • '+new Date().toLocaleString('id-ID'),8,c.height-8);ktp.push(c.toDataURL('image/jpeg',.72));thumbs.innerHTML=ktp.map(u=>`<img src="${u}"/>`).join('');};im.src=ev.target.result;};r.readAsDataURL(f);}
-    gForm.addEventListener('submit',e=>{e.preventDefault();const l=readK(GKEY,[]);l.unshift({id:'G'+Date.now(),name:gName.value.trim(),host:gHost.value.trim(),purpose:gPurpose.value.trim(),vehicleType:gVeh.value,plate:gVeh.value==='Jalan Kaki'?'-':gPlate.value.trim().toUpperCase(),arrivedAt:new Date().toISOString(),leftAt:'',status:'DIDALAM',photos:[...ktp],cancelled:false});localStorage.setItem(GKEY,JSON.stringify(l));ktp=[];thumbs.innerHTML='';gForm.reset();render();});
-    function leftGuest(id){const l=readK(GKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.status='PULANG';x.leftAt=new Date().toISOString();localStorage.setItem(GKEY,JSON.stringify(l));render();}
-    function voidGuest(id){const r=prompt('Alasan batal:');if(!r)return;const l=readK(GKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.cancelled=true;x.cancelReason=r;localStorage.setItem(GKEY,JSON.stringify(l));render();}
+    gForm.addEventListener('submit',e=>{e.preventDefault();const l=readK(GKEY,[]);l.unshift({id:'G'+Date.now(),name:gName.value.trim(),host:gHost.value.trim(),purpose:gPurpose.value.trim(),vehicleType:gVeh.value,plate:gVeh.value==='Jalan Kaki'?'-':gPlate.value.trim().toUpperCase(),arrivedAt:new Date().toISOString(),leftAt:'',status:'DIDALAM',photos:[...ktp],cancelled:false});localStorage.setItem(GKEY,JSON.stringify(l));addLog(`Tamu ${gName.value.trim()} datang`);ktp=[];thumbs.innerHTML='';gForm.reset();render();});
+    function leftGuest(id){const l=readK(GKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.status='PULANG';x.leftAt=new Date().toISOString();localStorage.setItem(GKEY,JSON.stringify(l));addLog(`Tamu ${x.name} pulang`);render();}
+    function voidGuest(id){const r=prompt('Alasan batal:');if(!r)return;const l=readK(GKEY,[]),x=l.find(i=>i.id===id);if(!x)return;x.cancelled=true;x.cancelReason=r;localStorage.setItem(GKEY,JSON.stringify(l));addLog(`Batal tamu ${x.name}: ${r}`);render();}
     function exportAllXLSX(){
       const a=fFrom.value,b=fTo.value,m=fMode.value,wb=XLSX.utils.book_new();
       const v=readK(VKEY,[]).filter(x=>inRange(x.tglKeluar,a,b)&&matchM(x,m));
@@ -98,8 +119,8 @@
       XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(readK(LOG,[]).length?readK(LOG,[]):[{Info:'Kosong'}]),'Audit');
       XLSX.writeFile(wb,`Rekap_KAR_${a||'awal'}_sd_${b||'akhir'}_${m}.xlsx`);
     }
-    function render(){rows.innerHTML=readK(GKEY,[]).map(x=>`<tr><td><b>${x.name}</b><br><small>${x.host}</small></td><td>${x.vehicleType} • <b>${x.plate}</b></td><td>${new Date(x.arrivedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}${x.leftAt?' → '+new Date(x.leftAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}</td><td><span class="badge ${x.cancelled?'void':x.status==='DIDALAM'?'in':'out'}">${x.cancelled?'VOID':x.status}</span></td><td class="row">${!x.cancelled&&x.status==='DIDALAM'?`<button class="btn btn-green" onclick="leftGuest('${x.id}')">Pulang</button>`:''}${!x.cancelled?`<button class="btn btn-red" onclick="voidGuest('${x.id}')">Batal</button>`:''}</td></tr>`).join('');}
-    document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());if(navigator.vibrate)navigator.vibrate(10);});
+    function render(){tbody.innerHTML=readK(GKEY,[]).map(x=>`<tr><td><b>${x.name}</b><br><small>${x.host}</small></td><td>${x.vehicleType} • <b>${x.plate}</b></td><td>${new Date(x.arrivedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}${x.leftAt?' → '+new Date(x.leftAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}</td><td><span class="badge ${x.cancelled?'void':x.status==='DIDALAM'?'in':'out'}">${x.cancelled?'VOID':x.status}</span></td><td class="row">${!x.cancelled&&x.status==='DIDALAM'?`<button type="button" class="btn btn-green" onclick="leftGuest('${x.id}')">Pulang</button>`:''}${!x.cancelled?`<button type="button" class="btn btn-red" onclick="voidGuest('${x.id}')">Batal</button>`:''}</td></tr>`).join('');}
+    document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.nav-item');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());if(navigator.vibrate)navigator.vibrate(10);});
     render();
   </script>
 </body>
