@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAR Security — Tahap 3 (Lengkap)</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f172a; --blue: #2563eb; --bg: #f1f5f9; --card: #ffffff; --line: #cbd5e1;
+      --text: #0f172a; --muted: #64748b; --ok: #15803d; --warn: #b45309; --err: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .topbar {
+      background: var(--navy); color: #fff; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand small { color: #94a3b8; font-size: 12px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tabs { display: flex; background: #1e293b; padding: 3px; border-radius: 8px; gap: 3px; }
+    .tab-btn { border: none; background: transparent; color: #cbd5e1; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #fff; color: var(--navy); }
+
+    .wrap { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 980px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
+    .menu-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .menu-card.selected { border-color: var(--blue); box-shadow: 0 4px 12px rgba(37,99,235,0.12); }
+    .menu-card h2 { margin: 6px 0 0; font-size: 15px; }
+    .menu-card p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; display: inline-block; width: fit-content; }
+    .tag.ok { background: #dcfce7; color: var(--ok); }
+
+    .split-2 { display: grid; grid-template-columns: 440px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 1020px) { .split-2 { grid-template-columns: 1fr; } }
+
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .box h3 { margin: 0 0 12px; font-size: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .form-group { margin-bottom: 11px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.lbl { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; background: #fff; }
+
+    .stnk-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+    .stnk-item { display: grid; grid-template-columns: 82px 96px 1fr; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .stnk-item:last-child { margin-bottom: 0; }
+    .fuel-options { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .fuel-options label { text-align: center; padding: 7px 4px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; background: #fff; font-weight: 700; font-size: 12px; margin: 0; }
+    .fuel-options input { display: none; }
+    .fuel-options input:checked + label { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .quick-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .tag-btn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 11px; padding: 3px 8px; border-radius: 99px; cursor: pointer; font-weight: 600; }
+
+    .sig-pad-wrap { border: 1.5px dashed #94a3b8; border-radius: 8px; background: #f8fafc; padding: 6px; }
+    .sig-pad-wrap canvas { width: 100%; height: 100px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; touch-action: none; display: block; }
+    .sig-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+    .camera-box { background: #0f172a; border-radius: 8px; padding: 12px; text-align: center; color: #fff; }
+    .camera-box video { width: 100%; max-height: 220px; border-radius: 6px; background: #000; object-fit: cover; display: none; margin-bottom: 8px; }
+    .camera-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .camera-hint { font-size: 11px; color: #cbd5e1; margin-top: 8px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .photo-thumb { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4/3; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    .photo-thumb button { position: absolute; top: 3px; right: 3px; background: rgba(185,28,28,0.92); color: #fff; border: none; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; font-weight: bold; }
+
+    .btn { border: none; border-radius: 8px; padding: 9px 13px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-wa { background: #15803d; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #111; }
+    .btn-red { background: #fee2e2; color: var(--err); }
+    .btn-light { background: #e2e8f0; color: var(--navy); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 7px; font-size: 11px; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; color: #334155; }
+
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge-out { background: #fef3c7; color: var(--warn); }
+    .badge-in { background: #dcfce7; color: var(--ok); }
+    .badge-void { background: #fee2e2; color: var(--err); }
+    .badge-ba { background: #fee2e2; color: var(--err); font-size: 10.5px; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 3px; }
+
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; display: none; }
+    .msg.err { background: #fef2f2; color: var(--err); border-color: #fecaca; }
+    .preview-box { margin-top: 12px; padding: 12px; border-radius: 8px; border: 1px dashed var(--line); background: #f8fafc; display: none; font-size: 12.5px; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 60; overflow-y: auto; padding: 20px; }
+    .modal-bg.flex { display: flex; align-items: center; justify-content: center; }
+    .modal-card { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 390px; }
+    .slip-modal-card { background: #fff; max-width: 740px; margin: 0 auto; border-radius: 10px; padding: 22px; }
+    .slip-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+
+    .slip-paper { border: 1.5px solid #111; padding: 26px 32px; background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; }
+    .slip-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+    .brand-logo { font-size: 40px; font-weight: 900; font-style: italic; letter-spacing: -2px; line-height: 0.9; color: #1e293b; }
+    .brand-sub { font-size: 11px; letter-spacing: 3.5px; color: #475569; margin-top: 4px; text-transform: lowercase; }
+    .slip-no { font-size: 18px; font-weight: bold; }
+    .slip-no span { font-family: 'Courier New', monospace; font-size: 22px; }
+    .slip-title { font-size: 15.5px; font-weight: 700; line-height: 1.4; margin-bottom: 16px; text-transform: uppercase; }
+    .slip-row { display: flex; align-items: baseline; margin-bottom: 11px; font-size: 13.5px; }
+    .slip-label { width: 145px; font-weight: 600; flex-shrink: 0; }
+    .slip-colon { width: 16px; flex-shrink: 0; }
+    .slip-val { flex: 1; border-bottom: 1px dotted #333; min-height: 19px; padding-left: 6px; font-weight: 600; }
+    .stnk-line { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .check-box { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1.5px solid #111; font-weight: bold; }
+    .fuel-scale { display: flex; gap: 18px; font-weight: 700; align-items: center; flex-wrap: wrap; }
+    .fuel-item { padding: 2px 7px; border-radius: 50%; }
+    .fuel-item.active { border: 2px solid #111; }
+    .ba-box { margin-top: 12px; border: 1px solid #333; background: #f8fafc; padding: 8px 12px; font-size: 12px; white-space: pre-line; }
+    .slip-city { margin-top: 18px; font-size: 13.5px; }
+    .slip-city span { display: inline-block; min-width: 180px; border-bottom: 1px dotted #333; padding-left: 6px; }
+    .slip-sigs { display: flex; justify-content: space-between; margin-top: 20px; text-align: center; font-size: 13px; }
+    .sig-col { width: 205px; }
+    .sig-box { height: 72px; border-bottom: 1px dotted #333; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; }
+    .sig-box img { max-height: 52px; max-width: 175px; object-fit: contain; }
+    .slip-note { margin-top: 18px; font-size: 11px; font-style: italic; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+    .slip-photos { margin-top: 16px; border-top: 1px dashed #64748b; padding-top: 10px; }
+    .slip-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .slip-photo-grid img { width: 100%; height: 130px; object-fit: cover; border: 1px solid #94a3b8; }
+
+    .photo-view-card { background: #fff; border-radius: 12px; padding: 16px; max-width: 680px; width: 100%; }
+    .photo-view-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .photo-view-grid img { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      .modal-bg { position: static; background: none; padding: 0; display: block !important; }
+      .slip-modal-card { padding: 0; max-width: 100%; }
+      .slip-actions { display: none !important; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; border: 1.5px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>KAR Security</h1>
+    <small>Aplikasi Pencatatan Pos & Keamanan — Tahap 3</small>
+  </div>
+  <div class="topbar-right">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-home" onclick="switchTab('home')">Menu Tugas</button>
+      <button class="tab-btn" id="tab-backup" onclick="switchTab('backup')">Arsip & Cadangan</button>
+    </div>
+    <button class="btn btn-light btn-sm" onclick="openActorModal()">👤 <span id="actorLabel">Petugas</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="page-home">
+    <div class="stats">
+      <div class="stat"><div class="k">Mobil Sedang Keluar</div><div class="v" id="sOut">0</div></div>
+      <div class="stat"><div class="k">Paket Belum Diambil</div><div class="v" id="sPkg">0</div></div>
+      <div class="stat"><div class="k">Tamu Masih di Dalam</div><div class="v" id="sGuest">0</div></div>
+      <div class="stat"><div class="k">Catatan Dibatalkan</div><div class="v" id="sVoid">0</div></div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card selected" id="card-vehicles">
+        <div>
+          <span class="tag ok">Aktif • Tahap 1</span>
+          <h2>🚗 Keluar / Masuk Mobil KAR</h2>
+          <p>Form lengkap, cek KM, TTD digital, foto kamera langsung & PDF surat izin.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="chooseTask('vehicles')">Buka Form Mobil</button>
+      </div>
+      <div class="menu-card" id="card-deliveries">
+        <div>
+          <span class="tag ok">Aktif • Tahap 2</span>
+          <h2>📦 Surat, Paket & Makanan</h2>
+          <p>Kurir, GoFood, ShopeeFood, penerima internal, foto & pesan WA.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="chooseTask('deliveries')">Buka Pengiriman</button>
+      </div>
+      <div class="menu-card" id="card-guests">
+        <div>
+          <span class="tag ok">Aktif • Tahap 3</span>
+          <h2>🪪 Penerimaan Tamu</h2>
+          <p>Keperluan, motor/mobil, plat nomor, foto KTP & jam datang-pulang.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="chooseTask('guests')">Buka Tamu</button>
+      </div>
+      <div class="menu-card" id="card-contacts">
+        <div>
+          <span class="tag ok">Kontak WA (<span id="sCnt">0</span>)</span>
+          <h2>💬 Daftar Nomor WA Kantor</h2>
+          <p>Simpan nomor WA karyawan/divisi untuk tombol kirim pesan.</p>
+        </div>
+        <button class="btn btn-light btn-sm" onclick="chooseTask('contacts')">Atur Nomor WA</button>
+      </div>
+    </div>
+
+    <!-- MODUL KONTAK WA -->
+    <div class="box" id="contactArea" style="display:none;">
+      <h3>💬 Daftar Nomor WA Kantor</h3>
+      <div class="row">
+        <input type="text" id="cName" placeholder="Nama karyawan / divisi" style="flex:1; min-width:160px;" />
+        <input type="text" id="cPhone" placeholder="Contoh: 628123456789" style="width:200px;" />
+        <button class="btn btn-primary btn-sm" onclick="addContact()">Simpan Nomor</button>
+        <button class="btn btn-light btn-sm" onclick="chooseTask('deliveries')">Ke Pengiriman</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama / Divisi</th><th>Nomor WA</th><th>Aksi</th></tr></thead>
+          <tbody id="contactRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODUL 3: PENERIMAAN TAMU -->
+    <div class="split-2" id="guestWorkspace" style="display:none;">
+      <div class="box">
+        <h3>🪪 Catat Penerimaan Tamu</h3>
+        <form id="guestForm">
+          <div class="form-row">
+            <div class="form-group"><label class="lbl">Nama Tamu *</label><input type="text" id="gName" placeholder="Nama lengkap tamu" required /></div>
+            <div class="form-group"><label class="lbl">Bertemu Siapa *</label><input type="text" id="gHost" placeholder="Nama / divisi tujuan" required /></div>
+          </div>
+          <div class="form-group"><label class="lbl">Keperluan *</label><input type="text" id="gPurpose" placeholder="Meeting / kirim dokumen / kunjungan" required /></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="lbl">Kendaraan Tamu *</label>
+              <select id="gVehicleType" onchange="toggleGuestPlate()">
+                <option value="Roda 2">Roda 2 (Motor)</option>
+                <option value="Roda 4">Roda 4 (Mobil)</option>
+                <option value="Jalan Kaki">Jalan Kaki / Tanpa Kendaraan</option>
+              </select>
+            </div>
+            <div class="form-group" id="gPlateGroup">
+              <label class="lbl">Plat Nomor *</label>
+              <input type="text" id="gPlate" placeholder="B 5678 XYZ" style="text-transform:uppercase;" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Catatan / Berita Acara</label>
+            <textarea id="gNote" rows="2" placeholder="Contoh: KTP ditahan di pos / tamu tanpa janji."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Foto KTP / Identitas (Kamera Langsung)</label>
+            <div class="camera-box">
+              <video id="gVideo" autoplay playsinline></video>
+              <canvas id="gCanvas" style="display:none;"></canvas>
+              <input type="file" id="gNativeCam" accept="image/*" capture="environment" style="display:none;" onchange="handleGNative(event)" />
+              <div class="camera-controls">
+                <button type="button" class="btn btn-amber btn-sm" id="gBtnStart" onclick="openGCam()">📸 Foto KTP</button>
+                <button type="button" class="btn btn-green btn-sm" id="gBtnSnap" style="display:none;" onclick="snapGCam()">📸 Jepret</button>
+                <button type="button" class="btn btn-red btn-sm" id="gBtnStop" style="display:none;" onclick="stopGCam()">⏹️ Tutup</button>
+              </div>
+              <div class="camera-hint">Stempel tanggal & jam real-time otomatis.</div>
+            </div>
+            <div class="photo-grid" id="gPhotoGrid"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">💾 Simpan Tamu Datang</button>
+          <div id="gMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="box">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0; border:none; padding:0;">📋 Riwayat Tamu</h3>
+          <button class="btn btn-green btn-sm" onclick="exportGuestsExcel()">📊 Unduh Excel</button>
+        </div>
+        <div class="row">
+          <input type="text" id="searchGuest" placeholder="Cari nama tamu / tujuan / plat..." onkeyup="renderGuests()" style="flex:1; min-width:170px;" />
+          <select id="filterGuest" onchange="renderGuests()" style="width:auto;">
+            <option value="ALL">Semua</option>
+            <option value="DIDALAM">Masih di Dalam</option>
+            <option value="PULANG">Sudah Pulang</option>
+            <option value="VOID">Dibatalkan</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tamu & Tujuan</th><th>Keperluan</th><th>Kendaraan</th><th>Datang / Pulang</th><th>Status</th><th>Foto</th><th>Tindakan</th></tr></thead>
+            <tbody id="guestRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODUL 2: SURAT, PAKET & MAKANAN -->
+    <div class="split-2" id="deliveryWorkspace" style="display:none;">
+      <div class="box">
+        <h3>📦 Catat Surat, Paket & Makanan</h3>
+        <form id="deliveryForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="lbl">Jenis Kiriman *</label>
+              <select id="dType">
+                <option value="Makanan (GoFood/ShopeeFood)">Makanan (GoFood/ShopeeFood)</option>
+                <option value="Paket / Kurir">Paket / Kurir</option>
+                <option value="Surat Masuk">Surat Masuk</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="lbl">Vendor / Ekspedisi *</label><input type="text" id="dVendor" placeholder="GoFood, JNE, Kurir Kantor..." required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="lbl">Penerima (Orang/Divisi) *</label><input type="text" id="dRecipient" placeholder="Contoh: Mba Neng / Finance" required /></div>
+            <div class="form-group"><label class="lbl">Pilih Kontak WA Kantor</label><select id="dContactSelect" onchange="syncWaPhone()"><option value="">-- Pilih / Ketik Manual --</option></select></div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Nomor WA Penerima (format 628...)</label>
+            <div class="row">
+              <input type="text" id="dWaPhone" placeholder="628123456789" style="flex:1; min-width:160px;" />
+              <button type="button" class="btn btn-wa btn-sm" onclick="sendDraftWA()">💬 Kirim WA</button>
+            </div>
+          </div>
+          <div class="form-group"><label class="lbl">Catatan / Berita Acara</label><textarea id="dNote" rows="2" placeholder="Contoh: Plastik terbuka / makanan dingin / titip di pos."></textarea></div>
+          <div class="form-group">
+            <label class="lbl">Foto Kiriman (Kamera Langsung)</label>
+            <div class="camera-box">
+              <video id="dVideo" autoplay playsinline></video>
+              <canvas id="dCanvas" style="display:none;"></canvas>
+              <input type="file" id="dNativeCam" accept="image/*" capture="environment" style="display:none;" onchange="handleDNative(event)" />
+              <div class="camera-controls">
+                <button type="button" class="btn btn-amber btn-sm" id="dBtnStart" onclick="openDCam()">📸 Ambil Photo</button>
+                <button type="button" class="btn btn-green btn-sm" id="dBtnSnap" style="display:none;" onclick="snapDCam()">📸 Jepret</button>
+                <button type="button" class="btn btn-red btn-sm" id="dBtnStop" style="display:none;" onclick="stopDCam()">⏹️ Tutup</button>
+              </div>
+              <div class="camera-hint">Stempel tanggal & jam real-time otomatis.</div>
+            </div>
+            <div class="photo-grid" id="dPhotoGrid"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">💾 Simpan Kiriman</button>
+          <div id="dMsg" class="msg"></div>
+        </form>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0; border:none; padding:0;">📋 Riwayat Pengiriman</h3>
+          <button class="btn btn-green btn-sm" onclick="exportDeliveriesExcel()">📊 Unduh Excel</button>
+        </div>
+        <div class="row">
+          <input type="text" id="searchDel" placeholder="Cari vendor / penerima..." onkeyup="renderDeliveries()" style="flex:1; min-width:160px;" />
+          <select id="filterDel" onchange="renderDeliveries()" style="width:auto;">
+            <option value="ALL">Semua</option><option value="MENUNGGU">Menunggu Diambil</option><option value="DIAMBIL">Sudah Diambil</option><option value="VOID">Dibatalkan</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Jenis & Vendor</th><th>Penerima</th><th>Status</th><th>Foto</th><th>Tindakan</th></tr></thead><tbody id="deliveryRows"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- MODUL 1: KELUAR / MASUK MOBIL KAR -->
+    <div class="split-2" id="vehicleWorkspace">
+      <div class="box">
+        <h3 id="formTitle">📝 Form Pencatatan Mobil KAR</h3>
+        <form id="vehicleForm">
+          <input type="hidden" id="editId" />
+          <div class="form-row">
+            <div class="form-group"><label class="lbl">No. Surat</label><input type="text" id="noSurat" required /></div>
+            <div class="form-group"><label class="lbl">Status</label><select id="status" onchange="toggleMasukFields()"><option value="KELUAR">KELUAR</option><option value="MASUK">MASUK (Kembali)</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="lbl">Plat Nomor *</label><input type="text" id="noPolisi" placeholder="B 1234 ABC" style="text-transform:uppercase;" required /></div>
+            <div class="form-group"><label class="lbl">KM Keluar *</label><input type="number" id="kmTerakhir" min="0" placeholder="45210" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="lbl">Tanggal Keluar *</label><input type="date" id="tglKeluar" required /></div>
+            <div class="form-group"><label class="lbl">Jam Keluar *</label><input type="time" id="jamKeluar" required /></div>
+          </div>
+          <div id="masukSection" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; margin-bottom:11px;">
+            <div class="form-row">
+              <div class="form-group"><label class="lbl">Tanggal Masuk</label><input type="date" id="tglMasuk" /></div>
+              <div class="form-group"><label class="lbl">Jam Masuk</label><input type="time" id="jamMasuk" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;"><label class="lbl">KM Masuk</label><input type="number" id="kmMasuk" min="0" placeholder="Harus >= KM Keluar" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label class="lbl">BBM Masuk</label><select id="bensinMasuk"><option value="">-- Sama / Pilih --</option><option value="E">E</option><option value="1/8">1/8</option><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="3/4">3/4</option><option value="F">F</option></select></div>
+            </div>
+          </div>
+          <div class="form-group"><label class="lbl">Keperluan *</label><input type="text" id="keperluan" placeholder="Antar klien / operasional" required /></div>
+          <div class="form-group">
+            <label class="lbl">Kelengkapan STNK</label>
+            <div class="stnk-box">
+              <div class="stnk-item"><span style="font-size:12px;font-weight:600;">STNK 1 Thn</span><select id="stnk1Status"><option value="ADA">✓ (Ada)</option><option value="TIDAK">✕ (Tidak Ada)</option></select><input type="text" id="stnk1Exp" placeholder="Masa berlaku" /></div>
+              <div class="stnk-item"><span style="font-size:12px;font-weight:600;">STNK 5 Thn</span><select id="stnk5Status"><option value="ADA">✓ (Ada)</option><option value="TIDAK">✕ (Tidak Ada)</option></select><input type="text" id="stnk5Exp" placeholder="Masa berlaku" /></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">BBM Keluar *</label>
+            <div class="fuel-options">
+              <div><input type="radio" name="bensin" id="f_e" value="E"><label for="f_e">E</label></div>
+              <div><input type="radio" name="bensin" id="f_18" value="1/8"><label for="f_18">1/8</label></div>
+              <div><input type="radio" name="bensin" id="f_14" value="1/4"><label for="f_14">1/4</label></div>
+              <div><input type="radio" name="bensin" id="f_12" value="1/2" checked><label for="f_12">1/2</label></div>
+              <div><input type="radio" name="bensin" id="f_34" value="3/4"><label for="f_34">3/4</label></div>
+              <div><input type="radio" name="bensin" id="f_f" value="F"><label for="f_f">F</label></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Berita Acara / Catatan Kejadian</label>
+            <div class="quick-tags">
+              <button type="button" class="tag-btn" onclick="appendNote('Ada baret/penyok baru pada body.')">+ Baret/Penyok</button>
+              <button type="button" class="tag-btn" onclick="appendNote('Selisih KM/BBM tidak wajar.')">+ Selisih KM/BBM</button>
+              <button type="button" class="tag-btn" onclick="appendNote('STNK tidak lengkap / habis masa berlaku.')">+ Kendala STNK</button>
+            </div>
+            <textarea id="beritaAcara" rows="2" placeholder="Wajib diisi jika ada selisih KM/BBM besar."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Operasional Head & Tanda Tangan</label>
+            <input type="text" id="opsHead" placeholder="Nama Operasional Head" style="margin-bottom:6px;" />
+            <div class="sig-pad-wrap"><canvas id="sigOps" width="380" height="100"></canvas><div class="sig-actions"><span>Tanda tangan di kotak</span><button type="button" class="btn btn-light btn-xs" onclick="clearSig('ops')">Hapus</button></div></div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Pengguna Kendaraan * & Tanda Tangan</label>
+            <input type="text" id="pengguna" placeholder="Nama pengemudi" required style="margin-bottom:6px;" />
+            <div class="sig-pad-wrap"><canvas id="sigUser" width="380" height="100"></canvas><div class="sig-actions"><span>Tanda tangan di kotak</span><button type="button" class="btn btn-light btn-xs" onclick="clearSig('user')">Hapus</button></div></div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Foto Langsung Kamera (Bisa > 1 Foto)</label>
+            <div class="camera-box">
+              <video id="liveVideo" autoplay playsinline></video>
+              <canvas id="captureCanvas" style="display:none;"></canvas>
+              <input type="file" id="nativeCam" accept="image/*" capture="environment" style="display:none;" onchange="handleNativePhoto(event)" />
+              <div class="camera-controls">
+                <button type="button" class="btn btn-amber btn-sm" id="btnStartCam" onclick="openCamera()">📸 Ambil Photo</button>
+                <button type="button" class="btn btn-light btn-sm" id="btnSwitchCam" style="display:none;" onclick="switchCamera()">🔄 Putar</button>
+                <button type="button" class="btn btn-green btn-sm" id="btnSnap" style="display:none;" onclick="snapPhoto()">📸 Jepret</button>
+                <button type="button" class="btn btn-red btn-sm" id="btnStopCam" style="display:none;" onclick="stopCamera()">⏹️ Tutup</button>
+              </div>
+              <div class="camera-hint">Stempel tanggal & jam real-time otomatis.</div>
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+          </div>
+          <div id="editReasonWrap" class="form-group" style="display:none;">
+            <label class="lbl">Alasan Perubahan Data (Wajib Audit) *</label>
+            <input type="text" id="editReason" placeholder="Contoh: Koreksi jam masuk" />
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" style="flex:1;" id="btnSave">💾 Simpan Data</button>
+            <button type="button" class="btn btn-light" id="btnCancel" style="display:none;" onclick="resetForm()">Batal</button>
+          </div>
+          <div id="formMsg" class="msg"></div>
+        </form>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0; border:none; padding:0;">📋 Riwayat Mobil KAR</h3>
+          <button class="btn btn-green btn-sm" onclick="exportExcel()">📊 Unduh Excel</button>
+        </div>
+        <div class="row">
+          <input type="text" id="searchVeh" placeholder="Cari no. surat / plat / nama..." onkeyup="renderVehicles()" style="flex:1; min-width:170px;" />
+          <select id="filterVeh" onchange="renderVehicles()" style="width:auto;">
+            <option value="ALL">Semua</option><option value="KELUAR">Keluar</option><option value="MASUK">Masuk</option>
+            <option value="BA">Berita Acara</option><option value="VOID">Dibatalkan</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>No. Surat</th><th>Status</th><th>Plat</th><th>Keluar / Masuk</th><th>KM & BBM</th><th>Pengguna</th><th>Foto</th><th>Tindakan</th></tr></thead><tbody id="vehicleRows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARSIP & CADANGAN -->
+  <section id="page-backup" style="display:none;">
+    <div class="box">
+      <h3>💾 Cadangkan & Pulihkan Data</h3>
+      <div class="row">
+        <button class="btn btn-green" onclick="exportBackup()">⬇️ Unduh File Cadangan</button>
+        <label class="btn btn-amber" style="margin:0;">⬆️ Pilih File Cadangan<input type="file" id="restoreFile" accept=".json,application/json" style="display:none;" onchange="previewBackup(event)" /></label>
+        <span style="font-size:12px; color:var(--muted);">Kapasitas terpakai: <strong id="storageInfo">0 KB</strong></span>
+      </div>
+      <div id="backupMsg" class="msg"></div>
+      <div id="restorePreview" class="preview-box">
+        <div id="restoreSummary"></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="doRestore('merge')">Gabungkan Data Aman</button>
+          <button class="btn btn-red btn-sm" onclick="doRestore('replace')">Timpa Semua Data</button>
+          <button class="btn btn-light btn-sm" onclick="cancelRestore()">Batal</button>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>🛡️ Riwayat Perubahan & Pembatalan</h3>
+      <div class="row">
+        <select id="logFilter" onchange="renderLogs()">
+          <option value="ALL">Semua Catatan</option><option value="vehicles">Mobil KAR</option>
+          <option value="deliveries">Pengiriman</option><option value="guests">Tamu</option>
+          <option value="contacts">Nomor WA</option><option value="system">Cadangan & Petugas</option>
+        </select>
+        <input type="text" id="logSearch" placeholder="Cari petugas / keterangan..." onkeyup="renderLogs()" style="flex:1; min-width:170px;" />
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Petugas</th><th>Bagian</th><th>Kejadian</th></tr></thead><tbody id="logRows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL PETUGAS -->
+<div class="modal-bg" id="actorModal">
+  <div class="modal-card">
+    <h3 style="margin:0 0 8px;">Petugas Yang Bertugas</h3>
+    <input type="text" id="actorInput" placeholder="Contoh: Budi - Shift Pagi" style="margin-bottom:12px;" />
+    <div class="row" style="justify-content:flex-end;">
+      <button class="btn btn-light btn-sm" onclick="closeActorModal()">Tutup</button>
+      <button class="btn btn-primary btn-sm" onclick="saveActor()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LIHAT FOTO -->
+<div class="modal-bg" id="photoModal">
+  <div class="photo-view-card">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+      <strong id="photoModalTitle">Foto Dokumentasi</strong>
+      <button class="btn btn-light btn-sm" onclick="photoModal.classList.remove('flex')">Tutup</button>
+    </div>
+    <div class="photo-view-grid" id="photoModalGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL PDF / SURAT KAR -->
+<div class="modal-bg" id="slipModal">
+  <div class="slip-modal-card">
+    <div class="slip-actions">
+      <button class="btn btn-green btn-sm" onclick="downloadSlipPDF()">📥 Download PDF</button>
+      <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print Langsung</button>
+      <button class="btn btn-light btn-sm" onclick="closeSlip()">Tutup</button>
+    </div>
+    <div id="printArea" class="slip-paper">
+      <div class="slip-header"><div><div class="brand-logo">KAR</div><div class="brand-sub">klase auto rental</div></div><div class="slip-no">No. <span id="p_noSurat"></span></div></div>
+      <div class="slip-title">SURAT IJIN KELUAR KENDARAAN<br>KLASE AUTO RENTAL</div>
+      <div class="slip-row"><div class="slip-label">NO POLISI</div><div class="slip-colon">:</div><div class="slip-val" id="p_noPolisi"></div></div>
+      <div class="slip-row"><div class="slip-label">TGL KELUAR</div><div class="slip-colon">:</div><div class="slip-val" id="p_tglKeluar"></div></div>
+      <div class="slip-row"><div class="slip-label">JAM KELUAR</div><div class="slip-colon">:</div><div class="slip-val" id="p_jamKeluar"></div></div>
+      <div class="slip-row" id="p_rowMasuk" style="display:none;"><div class="slip-label">TGL / JAM MASUK</div><div class="slip-colon">:</div><div class="slip-val" id="p_infoMasuk"></div></div>
+      <div class="slip-row"><div class="slip-label">KEPERLUAN</div><div class="slip-colon">:</div><div class="slip-val" id="p_keperluan"></div></div>
+      <div class="slip-row"><div class="slip-label">KM TERAKHIR</div><div class="slip-colon">:</div><div class="slip-val" id="p_km"></div></div>
+      <div class="slip-row" style="align-items:flex-start;">
+        <div class="slip-label">STNK</div><div class="slip-colon">:</div>
+        <div style="flex:1;">
+          <div class="stnk-line"><span class="check-box" id="p_stnk1">✓</span><span>1 Tahun, Masa Berlaku: <strong id="p_stnk1Exp">-</strong></span></div>
+          <div class="stnk-line"><span class="check-box" id="p_stnk5">✓</span><span>5 Tahun, Masa Berlaku: <strong id="p_stnk5Exp">-</strong></span></div>
+          <div style="font-size:11.5px;">Coret: <strong>✓</strong> (Ada), <strong>✕</strong> (Tidak Ada)</div>
+        </div>
+      </div>
+      <div class="slip-row">
+        <div class="slip-label">BENSIN</div><div class="slip-colon">:</div>
+        <div class="fuel-scale" id="p_fuel">
+          <span class="fuel-item" data-val="E">E</span><span class="fuel-item" data-val="1/8">1/8</span><span class="fuel-item" data-val="1/4">1/4</span>
+          <span class="fuel-item" data-val="1/2">1/2</span><span class="fuel-item" data-val="3/4">3/4</span><span class="fuel-item" data-val="F">F</span>
+          <span id="p_bbmMasuk" style="font-size:12px;font-weight:normal;"></span>
+        </div>
+      </div>
+      <div class="ba-box" id="p_baBox" style="display:none;"></div>
+      <div class="slip-city">Jakarta, <span id="p_tglSurat"></span></div>
+      <div class="slip-sigs">
+        <div class="sig-col"><div class="sig-box"><img id="p_sigOps" alt="" style="display:none;" /><span id="p_opsName" style="font-size:12px;font-weight:600;"></span></div><div>Operasional Head</div></div>
+        <div class="sig-col"><div class="sig-box"><img id="p_sigUser" alt="" style="display:none;" /><span id="p_userName" style="font-size:12px;font-weight:600;"></span></div><div>Pengguna Kendaraan</div></div>
+      </div>
+      <div class="slip-note">** Harap diberikan kepada Security Klase Auto Rental <span id="p_actor" style="float:right;"></span></div>
+      <div class="slip-photos" id="p_photoSec" style="display:none;"><div style="font-size:12px;font-weight:700;margin-bottom:8px;">Lampiran Foto Real-Time (<span id="p_photoCount">0</span>)</div><div class="slip-photo-grid" id="p_photoGrid"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const VERSION = '3.0.0';
+  const DB = { actor: 'kar_v0_actor', vehicles: 'kar_v0_vehicles', deliveries: 'kar_v0_deliveries', guests: 'kar_v0_guests', contacts: 'kar_v0_contacts', audit: 'kar_v0_audit' };
+  const FUEL_ORDER = ['E', '1/8', '1/4', '1/2', '3/4', 'F'];
+  let photos = [], dPhotos = [], gPhotos = [], stream = null, dStream = null, gStream = null, frontCam = false, draftRestore = null, activeSlip = null;
+  const sigs = {};
+
+  function readDB(k, f) { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(f)); } catch { return f; } }
+  function writeDB(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  function currentActor() { return (localStorage.getItem(DB.actor) || 'Petugas Pos').trim() || 'Petugas Pos'; }
+  function addLog(section, message) { const logs = readDB(DB.audit, []); logs.unshift({ id: 'LOG-' + Date.now(), time: new Date().toISOString(), actor: currentActor(), section, message }); writeDB(DB.audit, logs.slice(0, 1000)); }
+  function showMsg(id, text, isErr = false) { const el = document.getElementById(id); el.textContent = text; el.className = 'msg' + (isErr ? ' err' : ''); el.style.display = 'block'; }
+  function appendNote(t) { const el = document.getElementById('beritaAcara'); el.value = el.value.trim() ? `${el.value.trim()}\n- ${t}` : `- ${t}`; }
+
+  function initSig(key, id) {
+    const c = document.getElementById(id), ctx = c.getContext('2d');
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+    let draw = false, used = false;
+    const pos = e => { const r = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) }; };
+    const down = e => { e.preventDefault(); draw = true; used = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move = e => { if (!draw) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const up = () => { draw = false; };
+    c.addEventListener('mousedown', down); c.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', up);
+    sigs[key] = { clear: () => { ctx.clearRect(0, 0, c.width, c.height); used = false; }, toURL: () => used ? c.toDataURL('image/png') : '', loadURL: url => { ctx.clearRect(0, 0, c.width, c.height); used = false; if (!url) return; const img = new Image(); img.onload = () => { ctx.drawImage(img, 0, 0, c.width, c.height); used = true; }; img.src = url; } };
+  }
+  function clearSig(k) { sigs[k]?.clear(); }
+
+  function switchTab(tab) {
+    document.getElementById('page-home').style.display = tab === 'home' ? 'block' : 'none';
+    document.getElementById('page-backup').style.display = tab === 'backup' ? 'block' : 'none';
+    document.getElementById('tab-home').classList.toggle('active', tab === 'home');
+    document.getElementById('tab-backup').classList.toggle('active', tab === 'backup');
+    renderAll();
+  }
+  function openActorModal() { document.getElementById('actorInput').value = currentActor(); document.getElementById('actorModal').classList.add('flex'); }
+  function closeActorModal() { document.getElementById('actorModal').classList.remove('flex'); }
+  function saveActor() { localStorage.setItem(DB.actor, document.getElementById('actorInput').value.trim() || 'Petugas Pos'); addLog('system', `Petugas aktif: ${currentActor()}.`); closeActorModal(); renderAll(); }
+
+  function chooseTask(task) {
+    stopCamera(); stopDCam(); stopGCam();
+    document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card-' + task)?.classList.add('selected');
+    vehicleWorkspace.style.display = task === 'vehicles' ? 'grid' : 'none';
+    deliveryWorkspace.style.display = task === 'deliveries' ? 'grid' : 'none';
+    guestWorkspace.style.display = task === 'guests' ? 'grid' : 'none';
+    contactArea.style.display = task === 'contacts' ? 'block' : 'none';
+    if (task === 'deliveries') populateContactSelect();
+  }
+
+  function toggleGuestPlate() {
+    const needPlate = gVehicleType.value !== 'Jalan Kaki';
+    gPlateGroup.style.display = needPlate ? 'block' : 'none';
+    gPlate.required = needPlate;
+    if (!needPlate) gPlate.value = '';
+  }
+
+  function viewPhotos(storeKey, id, title) {
+    const item = readDB(storeKey, []).find(x => x.id === id);
+    if (!item?.photos?.length) return;
+    photoModalTitle.textContent = title;
+    photoModalGrid.innerHTML = item.photos.map(src => `<img src="${src}" />`).join('');
+    photoModal.classList.add('flex');
+  }
+
+  function setDefaults() {
+    const now = new Date();
+    tglKeluar.value = now.toISOString().slice(0, 10); jamKeluar.value = now.toTimeString().slice(0, 5);
+    const list = readDB(DB.vehicles, []);
+    noSurat.value = String(list.reduce((m, x) => Math.max(m, parseInt(x.noSurat, 10) || 37765), 37765) + 1).padStart(6, '0');
+  }
+  function toggleMasukFields() {
+    const isIn = status.value === 'MASUK'; masukSection.style.display = isIn ? 'block' : 'none';
+    if (isIn && !tglMasuk.value) { const now = new Date(); tglMasuk.value = now.toISOString().slice(0, 10); jamMasuk.value = now.toTimeString().slice(0, 5); }
+  }
+
+  // Kamera bersama
+  function stampInto(targetArr, renderFn, src, w, h) {
+    const c = document.createElement('canvas'), sc = w > 800 ? 800 / w : 1;
+    c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+    const ctx = c.getContext('2d'); ctx.drawImage(src, 0, 0, c.width, c.height);
+    const now = new Date(), p = n => String(n).padStart(2, '0');
+    const stamp = `KAR LIVE • ${p(now.getDate())}/${p(now.getMonth()+1)}/${now.getFullYear()} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, c.height - 26, c.width, 26);
+    ctx.fillStyle = '#facc15'; ctx.font = 'bold 12px monospace'; ctx.fillText(stamp, 8, c.height - 9);
+    targetArr.push(c.toDataURL('image/jpeg', 0.72)); renderFn();
+  }
+  function readFileToStamp(file, arr, fn) { const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => stampInto(arr, fn, img, img.width, img.height); img.src = ev.target.result; }; r.readAsDataURL(file); }
+
+  async function openCamera() { if (navigator.mediaDevices?.getUserMedia) { try { stopCamera(); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: frontCam ? 'user' : { ideal: 'environment' } }, audio: false }); liveVideo.srcObject = stream; liveVideo.style.display = 'block'; btnStartCam.style.display = 'none'; btnSwitchCam.style.display = btnSnap.style.display = btnStopCam.style.display = 'inline-flex'; return; } catch {} } nativeCam.click(); }
+  function switchCamera() { frontCam = !frontCam; openCamera(); }
+  function stopCamera() { stream?.getTracks().forEach(t => t.stop()); stream = null; liveVideo.style.display = 'none'; liveVideo.srcObject = null; btnStartCam.style.display = 'inline-flex'; btnSwitchCam.style.display = btnSnap.style.display = btnStopCam.style.display = 'none'; }
+  function snapPhoto() { if (liveVideo.videoWidth) stampInto(photos, renderPhotos, liveVideo, liveVideo.videoWidth, liveVideo.videoHeight); }
+  function handleNativePhoto(e) { const f = e.target.files[0]; if (f) readFileToStamp(f, photos, renderPhotos); e.target.value = ''; }
+  function renderPhotos() { photoGrid.innerHTML = photos.map((src, i) => `<div class="photo-thumb"><img src="${src}" onclick="photoModalTitle.textContent='Pratinjau';photoModalGrid.innerHTML='<img src=\\'${src}\\'/>';photoModal.classList.add('flex')" /><button type="button" onclick="photos.splice(${i},1);renderPhotos()">✕</button></div>`).join(''); }
+
+  async function openDCam() { if (navigator.mediaDevices?.getUserMedia) { try { stopDCam(); dStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); dVideo.srcObject = dStream; dVideo.style.display = 'block'; dBtnStart.style.display = 'none'; dBtnSnap.style.display = dBtnStop.style.display = 'inline-flex'; return; } catch {} } dNativeCam.click(); }
+  function stopDCam() { dStream?.getTracks().forEach(t => t.stop()); dStream = null; dVideo.style.display = 'none'; dVideo.srcObject = null; dBtnStart.style.display = 'inline-flex'; dBtnSnap.style.display = dBtnStop.style.display = 'none'; }
+  function snapDCam() { if (dVideo.videoWidth) stampInto(dPhotos, renderDPhotos, dVideo, dVideo.videoWidth, dVideo.videoHeight); }
+  function handleDNative(e) { const f = e.target.files[0]; if (f) readFileToStamp(f, dPhotos, renderDPhotos); e.target.value = ''; }
+  function renderDPhotos() { dPhotoGrid.innerHTML = dPhotos.map((src, i) => `<div class="photo-thumb"><img src="${src}" /><button type="button" onclick="dPhotos.splice(${i},1);renderDPhotos()">✕</button></div>`).join(''); }
+
+  async function openGCam() { if (navigator.mediaDevices?.getUserMedia) { try { stopGCam(); gStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); gVideo.srcObject = gStream; gVideo.style.display = 'block'; gBtnStart.style.display = 'none'; gBtnSnap.style.display = gBtnStop.style.display = 'inline-flex'; return; } catch {} } gNativeCam.click(); }
+  function stopGCam() { gStream?.getTracks().forEach(t => t.stop()); gStream = null; gVideo.style.display = 'none'; gVideo.srcObject = null; gBtnStart.style.display = 'inline-flex'; gBtnSnap.style.display = gBtnStop.style.display = 'none'; }
+  function snapGCam() { if (gVideo.videoWidth) stampInto(gPhotos, renderGPhotos, gVideo, gVideo.videoWidth, gVideo.videoHeight); }
+  function handleGNative(e) { const f = e.target.files[0]; if (f) readFileToStamp(f, gPhotos, renderGPhotos); e.target.value = ''; }
+  function renderGPhotos() { gPhotoGrid.innerHTML = gPhotos.map((src, i) => `<div class="photo-thumb"><img src="${src}" /><button type="button" onclick="gPhotos.splice(${i},1);renderGPhotos()">✕</button></div>`).join(''); }
+
+  // Tamu
+  guestForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const vType = gVehicleType.value, plate = vType === 'Jalan Kaki' ? '-' : gPlate.value.trim().toUpperCase();
+    if (vType !== 'Jalan Kaki' && !plate) return showMsg('gMsg', 'Isi plat nomor kendaraan tamu.', true);
+    const list = readDB(DB.guests, []);
+    const rec = { id: 'GST-' + Date.now(), name: gName.value.trim(), host: gHost.value.trim(), purpose: gPurpose.value.trim(), vehicleType: vType, plate, note: gNote.value.trim(), arrivedAt: new Date().toISOString(), leftAt: '', status: 'DIDALAM', photos: [...gPhotos], actor: currentActor(), cancelled: false };
+    list.unshift(rec);
+    try { writeDB(DB.guests, list); } catch { return showMsg('gMsg', 'Penyimpanan penuh. Unduh cadangan atau kurangi foto.', true); }
+    addLog('guests', `Tamu datang: ${rec.name} (${rec.vehicleType} ${rec.plate}) bertemu ${rec.host}.`);
+    stopGCam(); gPhotos = []; renderGPhotos(); guestForm.reset(); toggleGuestPlate(); renderAll(); showMsg('gMsg', 'Data tamu tersimpan.');
+  });
+  function markGuestLeft(id) {
+    const list = readDB(DB.guests, []); const x = list.find(i => i.id === id); if (!x) return;
+    x.status = 'PULANG'; x.leftAt = new Date().toISOString(); x.leftBy = currentActor();
+    writeDB(DB.guests, list); addLog('guests', `Tamu pulang: ${x.name} (${x.plate}).`); renderAll();
+  }
+  function cancelGuest(id) {
+    const reason = prompt('Alasan pembatalan data tamu (wajib):'); if (!reason || !reason.trim()) return;
+    const list = readDB(DB.guests, []); const x = list.find(i => i.id === id); if (!x) return;
+    x.cancelled = true; x.cancelReason = reason.trim(); writeDB(DB.guests, list);
+    addLog('guests', `Membatalkan tamu ${x.name} — ${reason.trim()}`); renderAll();
+  }
+
+  // Kontak & WA
+  function populateContactSelect() { const list = readDB(DB.contacts, []); dContactSelect.innerHTML = '<option value="">-- Pilih / Ketik Manual --</option>' + list.map(c => `<option value="${c.phone}">${c.name} (${c.phone})</option>`).join(''); }
+  function syncWaPhone() { if (dContactSelect.value) dWaPhone.value = dContactSelect.value; }
+  function waLink(phone, text) { const clean = (phone || '').replace(/\D/g, ''); return clean ? `https://wa.me/${clean}?text=${encodeURIComponent(text)}` : ''; }
+  function sendDraftWA() {
+    const phone = dWaPhone.value.replace(/\D/g, ''); if (phone.length < 8) return showMsg('dMsg', 'Pilih kontak atau isi nomor WA (628...).', true);
+    window.open(waLink(phone, `Halo ${dRecipient.value || 'Kantor'}, ada ${dType.value} dari ${dVendor.value || '-'} di pos security KAR.${dNote.value ? ' Catatan: ' + dNote.value : ''}`), '_blank', 'noopener');
+    addLog('deliveries', `Membuka WA ke ${phone}.`); renderLogs();
+  }
+
+  // Pengiriman
+  deliveryForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const list = readDB(DB.deliveries, []);
+    const rec = { id: 'DEL-' + Date.now(), arrivedAt: new Date().toISOString(), type: dType.value, vendor: dVendor.value.trim(), recipient: dRecipient.value.trim(), waPhone: dWaPhone.value.replace(/\D/g, ''), note: dNote.value.trim(), status: 'MENUNGGU', photos: [...dPhotos], actor: currentActor(), cancelled: false };
+    list.unshift(rec);
+    try { writeDB(DB.deliveries, list); } catch { return showMsg('dMsg', 'Penyimpanan penuh. Unduh cadangan atau kurangi foto.', true); }
+    addLog('deliveries', `Mencatat ${rec.type} dari ${rec.vendor} untuk ${rec.recipient}.`);
+    stopDCam(); dPhotos = []; renderDPhotos(); deliveryForm.reset(); renderAll(); showMsg('dMsg', 'Kiriman tersimpan.');
+  });
+  function markPicked(id) { const picker = prompt('Nama penerima / pengambil:'); if (!picker || !picker.trim()) return; const list = readDB(DB.deliveries, []); const x = list.find(i => i.id === id); if (!x) return; x.status = 'DIAMBIL'; x.pickedBy = picker.trim(); writeDB(DB.deliveries, list); addLog('deliveries', `Kiriman ${x.vendor} diambil ${picker.trim()}.`); renderAll(); }
+  function cancelDelivery(id) { const reason = prompt('Alasan pembatalan (wajib):'); if (!reason || !reason.trim()) return; const list = readDB(DB.deliveries, []); const x = list.find(i => i.id === id); if (!x) return; x.cancelled = true; x.cancelReason = reason.trim(); writeDB(DB.deliveries, list); addLog('deliveries', `Membatalkan kiriman ${x.vendor} — ${reason.trim()}`); renderAll(); }
+
+  // Mobil KAR
+  vehicleForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const editId = document.getElementById('editId').value, list = readDB(DB.vehicles, []);
+    const existing = editId ? list.find(x => x.id === editId) : null;
+    if (existing?.cancelled) return showMsg('formMsg', 'Catatan yang sudah dibatalkan terkunci.', true);
+    const st = status.value, kmKeluar = Number(kmTerakhir.value), kmMasukRaw = kmMasuk.value, kmMasukVal = kmMasukRaw !== '' ? Number(kmMasukRaw) : null;
+    const bensin = document.querySelector('input[name="bensin"]:checked')?.value || '1/2', bbmMasuk = bensinMasuk.value;
+    const ba = beritaAcara.value.trim(), reason = editReason.value.trim();
+    if (editId && !reason) return showMsg('formMsg', 'Isi alasan perubahan data terlebih dahulu.', true);
+    if (st === 'MASUK' && kmMasukVal !== null && kmMasukVal < kmKeluar) return showMsg('formMsg', `KM Masuk (${kmMasukVal}) tidak boleh lebih kecil dari KM Keluar (${kmKeluar}).`, true);
+    const fuelDrop = bbmMasuk && (FUEL_ORDER.indexOf(bensin) - FUEL_ORDER.indexOf(bbmMasuk) >= 3);
+    if (((st === 'MASUK' && kmMasukVal !== null && kmMasukVal - kmKeluar > 500) || fuelDrop) && !ba) return showMsg('formMsg', 'Selisih KM/BBM besar. Wajib isi Berita Acara.', true);
+
+    const rec = { id: editId || 'VEH-' + Date.now(), noSurat: noSurat.value.trim(), status: st, noPolisi: noPolisi.value.trim().toUpperCase(), kmTerakhir: kmKeluar, tglKeluar: tglKeluar.value, jamKeluar: jamKeluar.value, tglMasuk: tglMasuk.value, jamMasuk: jamMasuk.value, kmMasuk: kmMasukVal, bensinMasuk: bbmMasuk, keperluan: keperluan.value.trim(), stnk1Status: stnk1Status.value, stnk1Exp: stnk1Exp.value.trim(), stnk5Status: stnk5Status.value, stnk5Exp: stnk5Exp.value.trim(), bensin, beritaAcara: ba, opsHead: opsHead.value.trim(), sigOps: sigs.ops.toURL(), pengguna: pengguna.value.trim(), sigUser: sigs.user.toURL(), actor: currentActor(), photos: [...photos], cancelled: false };
+    if (existing) { list[list.findIndex(x => x.id === editId)] = rec; addLog('vehicles', `Mengubah ${rec.noSurat} (${rec.noPolisi}) — ${reason}`); }
+    else { list.unshift(rec); addLog('vehicles', `Mencatat mobil ${rec.noSurat} (${rec.noPolisi}) ${rec.status}.`); }
+    try { writeDB(DB.vehicles, list); } catch { return showMsg('formMsg', 'Penyimpanan penuh. Unduh cadangan atau kurangi foto.', true); }
+    stopCamera(); resetForm(); renderAll(); showMsg('formMsg', 'Data mobil KAR tersimpan.');
+  });
+  function resetForm() { vehicleForm.reset(); document.getElementById('editId').value = ''; formTitle.textContent = '📝 Form Pencatatan Mobil KAR'; btnSave.textContent = '💾 Simpan Data'; btnCancel.style.display = editReasonWrap.style.display = masukSection.style.display = 'none'; sigs.ops.clear(); sigs.user.clear(); photos = []; renderPhotos(); setDefaults(); }
+  function editVeh(id, masukMode = false) {
+    const x = readDB(DB.vehicles, []).find(i => i.id === id); if (!x || x.cancelled) return; chooseTask('vehicles');
+    ['noSurat','noPolisi','kmTerakhir','tglKeluar','jamKeluar','tglMasuk','jamMasuk','bensinMasuk','keperluan','stnk1Status','stnk1Exp','stnk5Status','stnk5Exp','beritaAcara','opsHead','pengguna'].forEach(k => { const el = document.getElementById(k); if (el) el.value = x[k] ?? ''; });
+    document.getElementById('editId').value = x.id; kmMasuk.value = x.kmMasuk ?? ''; status.value = masukMode ? 'MASUK' : x.status;
+    const r = document.querySelector(`input[name="bensin"][value="${x.bensin}"]`); if (r) r.checked = true;
+    sigs.ops.loadURL(x.sigOps || ''); sigs.user.loadURL(x.sigUser || ''); photos = [...(x.photos || [])]; renderPhotos(); toggleMasukFields();
+    formTitle.textContent = masukMode ? '✅ Catat Mobil Masuk' : '✏️ Koreksi Data Mobil'; btnSave.textContent = '🔄 Perbarui Data'; btnCancel.style.display = editReasonWrap.style.display = 'block';
+    editReason.value = masukMode ? 'Konfirmasi mobil kembali (MASUK)' : ''; window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function cancelVeh(id) { const reason = prompt('Alasan pembatalan (wajib):'); if (!reason || !reason.trim()) return; const list = readDB(DB.vehicles, []); const item = list.find(x => x.id === id); if (!item) return; item.cancelled = true; item.cancelReason = reason.trim(); writeDB(DB.vehicles, list); addLog('vehicles', `Membatalkan ${item.noSurat} — ${reason.trim()}`); renderAll(); }
+
+  function indoDate(s) { if (!s) return '-'; const [y,m,d] = s.split('-'); const b = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; return `${+d} ${b[+m-1]} ${y}`; }
+  function openSlip(id) {
+    const x = readDB(DB.vehicles, []).find(i => i.id === id); if (!x) return; activeSlip = x;
+    p_noSurat.textContent = x.noSurat; p_noPolisi.textContent = x.noPolisi; p_tglKeluar.textContent = indoDate(x.tglKeluar); p_jamKeluar.textContent = x.jamKeluar + ' WIB';
+    p_rowMasuk.style.display = x.tglMasuk ? 'flex' : 'none'; p_infoMasuk.textContent = `${indoDate(x.tglMasuk)} (${x.jamMasuk} WIB)${x.kmMasuk ? ' • KM ' + x.kmMasuk : ''}`;
+    p_keperluan.textContent = x.keperluan; p_km.textContent = Number(x.kmTerakhir).toLocaleString('id-ID') + ' KM';
+    p_stnk1.textContent = x.stnk1Status === 'ADA' ? '✓' : '✕'; p_stnk1Exp.textContent = x.stnk1Exp || '-'; p_stnk5.textContent = x.stnk5Status === 'ADA' ? '✓' : '✕'; p_stnk5Exp.textContent = x.stnk5Exp || '-';
+    document.querySelectorAll('#p_fuel .fuel-item').forEach(el => el.classList.toggle('active', el.dataset.val === x.bensin));
+    p_bbmMasuk.textContent = x.bensinMasuk ? `(Masuk: ${x.bensinMasuk})` : '';
+    const baLines = [x.cancelled ? `DIBATALKAN: ${x.cancelReason || '-'}` : '', x.beritaAcara || ''].filter(Boolean).join('\n');
+    p_baBox.style.display = baLines ? 'block' : 'none'; p_baBox.textContent = baLines;
+    p_tglSurat.textContent = indoDate(x.tglKeluar);
+    p_sigOps.src = x.sigOps || ''; p_sigOps.style.display = x.sigOps ? 'block' : 'none'; p_opsName.textContent = x.opsHead || '';
+    p_sigUser.src = x.sigUser || ''; p_sigUser.style.display = x.sigUser ? 'block' : 'none'; p_userName.textContent = x.pengguna || '';
+    p_actor.textContent = `Petugas: ${x.actor || currentActor()}`;
+    p_photoSec.style.display = x.photos?.length ? 'block' : 'none'; p_photoCount.textContent = x.photos?.length || 0;
+    p_photoGrid.innerHTML = (x.photos || []).map(src => `<img src="${src}" />`).join('');
+    slipModal.classList.add('flex');
+  }
+  function closeSlip() { slipModal.classList.remove('flex'); }
+  function downloadSlipPDF() { if (activeSlip) html2pdf().set({ margin: 8, filename: `Surat_KAR_${activeSlip.noSurat}.pdf`, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } }).from(printArea).save(); }
+
+  function addContact() { const name = cName.value.trim(), phone = cPhone.value.replace(/\D/g, ''); if (!name || phone.length < 8) return; const list = readDB(DB.contacts, []); list.push({ id: 'CNT-' + Date.now(), name, phone }); writeDB(DB.contacts, list); addLog('contacts', `Simpan WA ${name} (${phone}).`); cName.value = cPhone.value = ''; renderAll(); }
+  function removeContact(id) { const list = readDB(DB.contacts, []); const t = list.find(x => x.id === id); writeDB(DB.contacts, list.filter(x => x.id !== id)); addLog('contacts', `Hapus WA ${t?.name || id}.`); renderAll(); }
+
+  function saveSheet(rows, sheetName, fileName) { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), sheetName); XLSX.writeFile(wb, `${fileName}_${new Date().toISOString().slice(0,10)}.xlsx`); }
+  function exportExcel() { const list = readDB(DB.vehicles, []); if (!list.length) return showMsg('formMsg', 'Belum ada data mobil.', true); saveSheet(list.map((x, i) => ({ No: i+1, No_Surat: x.noSurat, Status: x.cancelled ? 'DIBATALKAN' : x.status, Plat: x.noPolisi, KM_Keluar: x.kmTerakhir, KM_Masuk: x.kmMasuk ?? '-', Keperluan: x.keperluan, Berita_Acara: x.beritaAcara || 'Normal', Pengguna: x.pengguna, Foto: x.photos?.length || 0 })), 'Mobil_KAR', 'Laporan_Mobil_KAR'); addLog('vehicles', 'Unduh Excel Mobil.'); renderLogs(); }
+  function exportDeliveriesExcel() { const list = readDB(DB.deliveries, []); if (!list.length) return showMsg('dMsg', 'Belum ada data pengiriman.', true); saveSheet(list.map((x, i) => ({ No: i+1, Waktu: new Date(x.arrivedAt).toLocaleString('id-ID'), Jenis: x.type, Vendor: x.vendor, Penerima: x.recipient, WA: x.waPhone || '-', Status: x.cancelled ? 'DIBATALKAN' : x.status, Catatan: x.note || '-', Foto: x.photos?.length || 0 })), 'Pengiriman', 'Laporan_Pengiriman_KAR'); addLog('deliveries', 'Unduh Excel Pengiriman.'); renderLogs(); }
+  function exportGuestsExcel() { const list = readDB(DB.guests, []); if (!list.length) return showMsg('gMsg', 'Belum ada data tamu.', true); saveSheet(list.map((x, i) => ({ No: i+1, Tamu: x.name, Tujuan: x.host, Keperluan: x.purpose, Kendaraan: x.vehicleType, Plat: x.plate, Datang: new Date(x.arrivedAt).toLocaleString('id-ID'), Pulang: x.leftAt ? new Date(x.leftAt).toLocaleString('id-ID') : '-', Status: x.cancelled ? 'DIBATALKAN' : x.status, Catatan: x.note || '-', Foto_KTP: x.photos?.length || 0 })), 'Tamu', 'Laporan_Tamu_KAR'); addLog('guests', 'Unduh Excel Tamu.'); renderLogs(); }
+
+  function exportBackup() { const payload = { version: VERSION, exportedAt: new Date().toISOString(), exportedBy: currentActor(), data: { vehicles: readDB(DB.vehicles, []), deliveries: readDB(DB.deliveries, []), guests: readDB(DB.guests, []), contacts: readDB(DB.contacts, []), audit: readDB(DB.audit, []) } }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); a.download = `Cadangan_KAR_${new Date().toISOString().slice(0,10)}.json`; a.click(); addLog('system', 'Unduh file cadangan.'); showMsg('backupMsg', 'File cadangan berhasil diunduh.'); renderLogs(); }
+  function previewBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (!p.data) throw new Error('Format tidak sesuai.'); draftRestore = p; restoreSummary.textContent = `Isi file: ${(p.data.vehicles||[]).length} mobil, ${(p.data.deliveries||[]).length} pengiriman, ${(p.data.guests||[]).length} tamu, ${(p.data.contacts||[]).length} WA.`; restorePreview.style.display = 'block'; } catch (err) { showMsg('backupMsg', 'Gagal baca: ' + err.message, true); } }; r.readAsText(f); e.target.value = ''; }
+  function cancelRestore() { draftRestore = null; restorePreview.style.display = 'none'; }
+  function mergeList(a, b) { const m = new Map(a.map(x => [x.id, x])); (b||[]).forEach(x => { if (x?.id) m.set(x.id, x); }); return [...m.values()]; }
+  function doRestore(mode) {
+    if (!draftRestore?.data) return; const d = draftRestore.data, oldAudit = readDB(DB.audit, []);
+    if (mode === 'replace') writeDB('kar_v0_safety_copy', { savedAt: new Date().toISOString(), data: { vehicles: readDB(DB.vehicles, []), deliveries: readDB(DB.deliveries, []), guests: readDB(DB.guests, []), contacts: readDB(DB.contacts, []), audit: oldAudit } });
+    writeDB(DB.vehicles, mode === 'replace' ? (d.vehicles||[]) : mergeList(readDB(DB.vehicles, []), d.vehicles));
+    writeDB(DB.deliveries, mode === 'replace' ? (d.deliveries||[]) : mergeList(readDB(DB.deliveries, []), d.deliveries));
+    writeDB(DB.guests, mode === 'replace' ? (d.guests||[]) : mergeList(readDB(DB.guests, []), d.guests));
+    writeDB(DB.contacts, mode === 'replace' ? (d.contacts||[]) : mergeList(readDB(DB.contacts, []), d.contacts));
+    writeDB(DB.audit, mergeList(oldAudit, d.audit || []));
+    addLog('system', `Pulihkan data (${mode === 'replace' ? 'Timpa Semua' : 'Gabungkan'}).`); cancelRestore(); showMsg('backupMsg', 'Data berhasil dipulihkan.'); renderAll();
+  }
+
+  function renderVehicles() {
+    const q = (searchVeh?.value || '').toLowerCase(), f = filterVeh?.value || 'ALL';
+    const rows = readDB(DB.vehicles, []).filter(x => { const okQ = !q || `${x.noSurat} ${x.noPolisi} ${x.pengguna} ${x.beritaAcara||''}`.toLowerCase().includes(q); if (!okQ) return false; if (f === 'VOID') return !!x.cancelled; if (f === 'BA') return !x.cancelled && !!x.beritaAcara; if (f === 'KELUAR' || f === 'MASUK') return !x.cancelled && x.status === f; return true; });
+    vehicleRows.innerHTML = rows.length ? rows.map(x => `<tr><td><strong>${x.noSurat}</strong></td><td>${x.cancelled ? '<span class="badge badge-void">Dibatalkan</span>' : `<span class="badge ${x.status==='KELUAR'?'badge-out':'badge-in'}">${x.status}</span>`}${x.beritaAcara ? '<br><span class="badge-ba">⚠️ Berita Acara</span>' : ''}</td><td><strong>${x.noPolisi}</strong></td><td>${x.tglKeluar} ${x.jamKeluar}${x.tglMasuk ? `<br><small>Masuk: ${x.tglMasuk} ${x.jamMasuk}</small>` : ''}</td><td>${x.kmTerakhir}${x.kmMasuk!=null ? ` → ${x.kmMasuk}` : ''}<br><small>BBM: ${x.bensin}${x.bensinMasuk?` → ${x.bensinMasuk}`:''}</small></td><td>${x.pengguna}<br><small style="color:var(--muted)">${x.keperluan}</small></td><td>${x.photos?.length ? `<button class="btn btn-light btn-xs" onclick="viewPhotos('${DB.vehicles}','${x.id}','Foto Mobil ${x.noPolisi}')">📷 ${x.photos.length}</button>` : '-'}</td><td><div class="row" style="gap:4px;"><button class="btn btn-primary btn-xs" onclick="openSlip('${x.id}')">PDF</button>${!x.cancelled && x.status==='KELUAR' ? `<button class="btn btn-green btn-xs" onclick="editVeh('${x.id}',true)">Masuk</button>` : ''}${!x.cancelled ? `<button class="btn btn-light btn-xs" onclick="editVeh('${x.id}',false)">Edit</button><button class="btn btn-red btn-xs" onclick="cancelVeh('${x.id}')">Batal</button>` : `<small>${x.cancelReason||''}</small>`}</div></td></tr>`).join('') : '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:18px;">Belum ada data mobil KAR.</td></tr>';
+  }
+  function renderDeliveries() {
+    const q = (searchDel?.value || '').toLowerCase(), f = filterDel?.value || 'ALL';
+    const rows = readDB(DB.deliveries, []).filter(x => { const okQ = !q || `${x.vendor} ${x.recipient} ${x.type}`.toLowerCase().includes(q); if (!okQ) return false; if (f === 'VOID') return !!x.cancelled; if (f === 'MENUNGGU' || f === 'DIAMBIL') return !x.cancelled && x.status === f; return true; });
+    deliveryRows.innerHTML = rows.length ? rows.map(x => { const link = waLink(x.waPhone, `Halo ${x.recipient}, ada ${x.type} dari ${x.vendor} di pos security KAR.`); return `<tr><td>${new Date(x.arrivedAt).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })}</td><td><strong>${x.vendor}</strong><br><small style="color:var(--muted)">${x.type}</small></td><td>${x.recipient}${x.waPhone ? `<br><small>${x.waPhone}</small>` : ''}</td><td>${x.cancelled ? '<span class="badge badge-void">Dibatalkan</span>' : `<span class="badge ${x.status==='MENUNGGU'?'badge-out':'badge-in'}">${x.status}</span>`}${x.pickedBy ? `<br><small>Oleh: ${x.pickedBy}</small>` : ''}</td><td>${x.photos?.length ? `<button class="btn btn-light btn-xs" onclick="viewPhotos('${DB.deliveries}','${x.id}','Foto Kiriman ${x.vendor}')">📷 ${x.photos.length}</button>` : '-'}</td><td><div class="row" style="gap:4px;">${link ? `<a class="btn btn-wa btn-xs" href="${link}" target="_blank" rel="noopener">WA</a>` : ''}${!x.cancelled && x.status==='MENUNGGU' ? `<button class="btn btn-green btn-xs" onclick="markPicked('${x.id}')">Diambil</button>` : ''}${!x.cancelled ? `<button class="btn btn-red btn-xs" onclick="cancelDelivery('${x.id}')">Batal</button>` : `<small>${x.cancelReason||''}</small>`}</div></td></tr>`; }).join('') : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:18px;">Belum ada data pengiriman.</td></tr>';
+  }
+  function renderGuests() {
+    const q = (searchGuest?.value || '').toLowerCase(), f = filterGuest?.value || 'ALL';
+    const rows = readDB(DB.guests, []).filter(x => { const okQ = !q || `${x.name} ${x.host} ${x.plate} ${x.purpose}`.toLowerCase().includes(q); if (!okQ) return false; if (f === 'VOID') return !!x.cancelled; if (f === 'DIDALAM' || f === 'PULANG') return !x.cancelled && x.status === f; return true; });
+    guestRows.innerHTML = rows.length ? rows.map(x => `<tr><td><strong>${x.name}</strong><br><small style="color:var(--muted)">Bertemu: ${x.host}</small></td><td>${x.purpose}${x.note ? `<br><small style="color:var(--warn)">${x.note}</small>` : ''}</td><td>${x.vehicleType}<br><small><strong>${x.plate}</strong></small></td><td>${new Date(x.arrivedAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}${x.leftAt ? `<br><small>Pulang: ${new Date(x.leftAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</small>` : ''}</td><td>${x.cancelled ? '<span class="badge badge-void">Dibatalkan</span>' : `<span class="badge ${x.status==='DIDALAM'?'badge-out':'badge-in'}">${x.status}</span>`}</td><td>${x.photos?.length ? `<button class="btn btn-light btn-xs" onclick="viewPhotos('${DB.guests}','${x.id}','Foto KTP ${x.name}')">🪪 ${x.photos.length}</button>` : '-'}</td><td><div class="row" style="gap:4px;">${!x.cancelled && x.status==='DIDALAM' ? `<button class="btn btn-green btn-xs" onclick="markGuestLeft('${x.id}')">Pulang</button>` : ''}${!x.cancelled ? `<button class="btn btn-red btn-xs" onclick="cancelGuest('${x.id}')">Batal</button>` : `<small>${x.cancelReason||''}</small>`}</div></td></tr>`).join('') : '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px;">Belum ada data tamu.</td></tr>';
+  }
+  function renderLogs() {
+    const f = logFilter?.value || 'ALL', q = (logSearch?.value || '').toLowerCase();
+    const map = { vehicles: 'Mobil KAR', deliveries: 'Pengiriman', guests: 'Tamu', contacts: 'Nomor WA', system: 'Cadangan & Petugas' };
+    const rows = readDB(DB.audit, []).filter(r => (f==='ALL'||r.section===f) && (!q||`${r.actor} ${r.message}`.toLowerCase().includes(q)));
+    logRows.innerHTML = rows.length ? rows.slice(0,80).map(r => `<tr><td>${new Date(r.time).toLocaleString('id-ID')}</td><td>${r.actor}</td><td>${map[r.section]||r.section}</td><td>${r.message}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--muted);">Belum ada riwayat.</td></tr>';
+  }
+
+  function renderAll() {
+    actorLabel.textContent = currentActor();
+    const v = readDB(DB.vehicles, []), d = readDB(DB.deliveries, []), g = readDB(DB.guests, []), c = readDB(DB.contacts, []);
+    sOut.textContent = v.filter(x => !x.cancelled && x.status === 'KELUAR').length;
+    sPkg.textContent = d.filter(x => !x.cancelled && x.status === 'MENUNGGU').length;
+    sGuest.textContent = g.filter(x => !x.cancelled && x.status === 'DIDALAM').length;
+    sVoid.textContent = v.filter(x => x.cancelled).length + d.filter(x => x.cancelled).length + g.filter(x => x.cancelled).length;
+    sCnt.textContent = c.length;
+    let bytes = 0; Object.values(DB).forEach(k => bytes += (localStorage.getItem(k)||'').length * 2);
+    storageInfo.textContent = Math.max(1, Math.round(bytes/1024)) + ' KB';
+    contactRows.innerHTML = c.length ? c.map(x => `<tr><td>${x.name}</td><td>${x.phone}</td><td><button class="btn btn-red btn-xs" onclick="removeContact('${x.id}')">Hapus</button></td></tr>`).join('') : '<tr><td colspan="3" style="color:var(--muted);">Belum ada nomor WA.</td></tr>';
+    populateContactSelect(); toggleGuestPlate(); renderVehicles(); renderDeliveries(); renderGuests(); renderLogs();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { initSig('ops','sigOps'); initSig('user','sigUser'); setDefaults(); renderAll(); });
+</script>
+</body>
+</html>
