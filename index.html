@@ -2,106 +2,330 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KAR Security — Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KAR Security — Beranda</title>
   <style>
     :root {
-      --navy: #0f172a; --blue: #2563eb; --bg: #f4f6f9; --card: #ffffff; --line: #e2e8f0;
-      --text: #0f172a; --muted: #64748b; --ok: #15803d; --warn: #b45309;
+      --navy: #0f172a;
+      --bca: #00529c;
+      --bca-dark: #003b73;
+      --blue: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok: #15803d;
+      --warn: #b45309;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-press: cubic-bezier(0.2, 0, 0, 1);
-      --dur-press: 110ms; --dur-ui: 260ms; --stagger: 45ms;
+      --dur-press: 110ms;
+      --dur-ui: 260ms;
+      --stagger: 40ms;
     }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    .topbar { background: var(--navy); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
-    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
-    .topbar small { color: #94a3b8; font-size: 12px; }
-    .wrap { max-width: 1140px; margin: 22px auto; padding: 0 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 540px) { .grid-4 { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-      transform-origin: center top;
-      animation: enterUp var(--dur-ui) var(--ease-out) backwards;
-      animation-delay: calc(var(--i, 0) * var(--stagger));
-      transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
     }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06); border-color: #cbd5e1; }
-    .card:active { transform: scale(0.985); transition-duration: var(--dur-press); transition-timing-function: var(--ease-press); }
-    .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; width: fit-content; }
-    .ok { background: #dcfce7; color: var(--ok); }
-    .wait { background: #fef3c7; color: var(--warn); }
-    .card h2 { margin: 8px 0 4px; font-size: 15px; }
-    .card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; transform-origin: top center; animation: enterUp var(--dur-ui) var(--ease-out) backwards; animation-delay: 140ms; }
-    .box h3 { margin: 0 0 12px; font-size: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Header ringkas ala mobile banking */
+    .topbar {
+      background: linear-gradient(135deg, var(--bca-dark), var(--bca));
+      color: #fff;
+      padding: 14px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand small { display: block; color: rgba(255,255,255,0.8); font-size: 11.5px; margin-top: 2px; }
+
+    .wrap { max-width: 1120px; margin: -10px auto 0; padding: 0 14px; }
+
+    /* Kartu ringkasan atas */
+    .summary-strip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+      animation: enterUp var(--dur-ui) var(--ease-out) backwards;
+    }
+    .mini-stat {
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .mini-stat .k { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .mini-stat .v { font-size: 17px; font-weight: 800; color: var(--bca-dark); margin-top: 2px; }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      animation: enterUp var(--dur-ui) var(--ease-out) backwards;
+      animation-delay: 60ms;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--navy); }
+    .section-head span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Grid menu 3 kolom di HP, 4 kolom di layar lebar */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 820px) {
+      .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    }
+
+    .app-tile {
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      min-height: 112px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transform-origin: center;
+      animation: tileIn var(--dur-ui) var(--ease-out) backwards;
+      animation-delay: calc(var(--i, 0) * var(--stagger));
+      transition: transform var(--dur-press) var(--ease-press), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+    .app-tile:hover { border-color: #93c5fd; box-shadow: 0 6px 16px rgba(0, 82, 156, 0.08); }
+    .app-tile:active { transform: scale(0.95); background: #f8fafc; }
+    .app-tile:focus-visible { outline: 2px solid var(--bca); outline-offset: 2px; }
+
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .ic-blue { background: #e0f2fe; color: var(--bca-dark); }
+    .ic-green { background: #dcfce7; color: var(--ok); }
+    .ic-amber { background: #fef3c7; color: var(--warn); }
+    .ic-slate { background: #e2e8f0; color: var(--navy); }
+
+    .app-title { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .app-sub { font-size: 10px; color: var(--muted); line-height: 1.2; }
+
     .btn {
-      position: relative; overflow: hidden; border: none; border-radius: 10px; padding: 9px 14px;
-      font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      text-decoration: none; -webkit-tap-highlight-color: transparent; user-select: none; transform-origin: center;
-      transition: transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press), background-color 180ms var(--ease-out);
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: transform var(--dur-press) var(--ease-press), filter var(--dur-press) var(--ease-press);
     }
     .btn:active { transform: scale(0.955); filter: brightness(0.92); }
-    .btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
-    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-amber { background: #f59e0b; color: #111; }
-    .btn-light { background: #e2e8f0; color: var(--navy); }
-    .ripple { position: absolute; border-radius: 50%; transform: scale(0); background: rgba(255,255,255,0.42); pointer-events: none; animation: rippleOut 420ms var(--ease-out) forwards; }
-    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; background: #eff6ff; color: #1e3a8a; display: none; }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      display: none;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(0, 82, 156, 0.16);
+      pointer-events: none;
+      animation: rippleOut 420ms var(--ease-out) forwards;
+    }
+
+    /* Bottom bar ala aplikasi mobile */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      z-index: 30;
+    }
+    .nav-item {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 10px;
+    }
+    .nav-item.active { color: var(--bca); background: #eff6ff; }
+
     @keyframes enterUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes rippleOut { to { transform: scale(3.2); opacity: 0; } }
+    @keyframes tileIn { from { opacity: 0; transform: scale(0.96) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes rippleOut { to { transform: scale(3.4); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div><h1>KAR Security</h1><small>Dashboard Utama & Cadangan Lokal</small></div>
-    <button class="btn btn-light" onclick="setActor()">👤 <span id="actorName">Petugas Pos</span></button>
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>KAR Security</h1>
+        <small>Pos & Keamanan • <span id="actorName">Petugas Pos</span></small>
+      </div>
+      <button type="button" class="btn btn-light" onclick="setActor()">👤 Petugas</button>
+    </div>
   </header>
 
   <main class="wrap">
-    <div class="grid-4">
-      <div class="card" style="--i:0"><div><span class="tag ok">Modul 1</span><h2>Mobil KAR</h2><p>Keluar/masuk, KM, BBM, TTD, foto & PDF.</p></div><a class="btn btn-primary" href="modul1.html">Buka Modul 1</a></div>
-      <div class="card" style="--i:1"><div><span class="tag ok">Modul 2</span><h2>Surat & Paket</h2><p>Kurir, makanan, penerima & WA kantor.</p></div><a class="btn btn-light" href="modul2.html">Buka Modul 2</a></div>
-      <div class="card" style="--i:2"><div><span class="tag ok">Modul 3</span><h2>Penerimaan Tamu</h2><p>Roda 2/4, plat nomor, foto KTP & pulang.</p></div><a class="btn btn-light" href="modul3.html">Buka Modul 3</a></div>
-      <div class="card" style="--i:3"><div><span class="tag wait">Status</span><h2>Kapasitas Lokal</h2><p>Penyimpanan browser terpakai saat ini.</p></div><div style="font-size:22px;font-weight:800" id="storageKB">0 KB</div></div>
-    </div>
+    <section class="summary-strip">
+      <div class="mini-stat"><div class="k">Mobil Keluar</div><div class="v" id="sVeh">0</div></div>
+      <div class="mini-stat"><div class="k">Paket Menunggu</div><div class="v" id="sDel">0</div></div>
+      <div class="mini-stat"><div class="k">Tamu di Dalam</div><div class="v" id="sGst">0</div></div>
+    </section>
 
-    <div class="box">
-      <h3>Cadangkan & Pulihkan (Kompatibel Semua Modul)</h3>
-      <div class="row">
-        <button class="btn btn-green" onclick="exportJSON()">⬇️ Unduh Cadangan JSON</button>
-        <label class="btn btn-amber" style="margin:0">⬆️ Pulihkan JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+    <section class="section-card">
+      <div class="section-head">
+        <h2>Menu Utama</h2>
+        <span>Lokal: <strong id="storageKB">0 KB</strong></span>
+      </div>
+      <div class="app-grid">
+        <a class="app-tile" style="--i:0" href="modul1.html">
+          <div class="app-icon ic-blue">🚗</div>
+          <div class="app-title">Mobil KAR</div>
+          <div class="app-sub">Keluar/Masuk</div>
+        </a>
+        <a class="app-tile" style="--i:1" href="modul2.html">
+          <div class="app-icon ic-green">📦</div>
+          <div class="app-title">Surat & Paket</div>
+          <div class="app-sub">Kurir & WA</div>
+        </a>
+        <a class="app-tile" style="--i:2" href="modul3.html">
+          <div class="app-icon ic-amber">🪪</div>
+          <div class="app-title">Tamu</div>
+          <div class="app-sub">KTP & Rekap</div>
+        </a>
+        <button type="button" class="app-tile" style="--i:3" onclick="exportJSON()">
+          <div class="app-icon ic-green">⬇️</div>
+          <div class="app-title">Cadangkan</div>
+          <div class="app-sub">Unduh Data</div>
+        </button>
+        <label class="app-tile" style="--i:4; margin:0">
+          <div class="app-icon ic-amber">⬆️</div>
+          <div class="app-title">Pulihkan</div>
+          <div class="app-sub">Impor Data</div>
+          <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+        </label>
+        <button type="button" class="app-tile" style="--i:5" onclick="setActor()">
+          <div class="app-icon ic-slate">👤</div>
+          <div class="app-title">Ganti Shift</div>
+          <div class="app-sub">Nama Petugas</div>
+        </button>
       </div>
       <div id="msg" class="msg"></div>
-    </div>
+    </section>
   </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <a class="nav-item active" href="index.html"><span>🏠</span><span>Beranda</span></a>
+    <a class="nav-item" href="modul1.html"><span>🚗</span><span>Mobil</span></a>
+    <a class="nav-item" href="modul2.html"><span>📦</span><span>Paket</span></a>
+    <a class="nav-item" href="modul3.html"><span>🪪</span><span>Tamu</span></a>
+  </nav>
 
   <script>
     const KEYS = ['kar_v0_actor','kar_v0_vehicles','kar_v0_deliveries','kar_v0_guests','kar_v0_contacts','kar_v0_audit'];
     const readK = (k,f) => { try { return JSON.parse(localStorage.getItem(k) ?? JSON.stringify(f)); } catch { return f; } };
+
     function setActor() {
       const n = prompt('Nama petugas aktif:', localStorage.getItem('kar_v0_actor') || 'Petugas Pos');
       if (n && n.trim()) { localStorage.setItem('kar_v0_actor', n.trim()); render(); }
     }
+
     function exportJSON() {
-      const payload = { version: '0.1.0', exportedAt: new Date().toISOString(), data: {
-        vehicles: readK('kar_v0_vehicles',[]), deliveries: readK('kar_v0_deliveries',[]),
-        guests: readK('kar_v0_guests',[]), contacts: readK('kar_v0_contacts',[]), audit: readK('kar_v0_audit',[])
-      }};
+      const payload = {
+        version: '1.0.0',
+        exportedAt: new Date().toISOString(),
+        data: {
+          vehicles: readK('kar_v0_vehicles', []),
+          deliveries: readK('kar_v0_deliveries', []),
+          guests: readK('kar_v0_guests', []),
+          contacts: readK('kar_v0_contacts', []),
+          audit: readK('kar_v0_audit', [])
+        }
+      };
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
-      a.download = `Cadangan_KAR_${new Date().toISOString().slice(0,10)}.json`; a.click();
-      msg.textContent = 'Cadangan JSON berhasil diunduh.'; msg.style.display = 'block';
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = `Cadangan_KAR_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      msg.textContent = 'Cadangan Data berhasil diunduh.';
+      msg.style.display = 'block';
     }
+
     function importJSON(e) {
       const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => {
+      const r = new FileReader();
+      r.onload = () => {
         try {
           const p = JSON.parse(r.result); if (!p.data) throw new Error('Format tidak valid');
           localStorage.setItem('kar_v0_vehicles', JSON.stringify(p.data.vehicles || []));
@@ -109,23 +333,40 @@
           localStorage.setItem('kar_v0_guests', JSON.stringify(p.data.guests || []));
           localStorage.setItem('kar_v0_contacts', JSON.stringify(p.data.contacts || []));
           localStorage.setItem('kar_v0_audit', JSON.stringify(p.data.audit || []));
-          msg.textContent = 'Data berhasil dipulihkan.'; msg.style.display = 'block'; render();
-        } catch (err) { msg.textContent = 'Gagal: ' + err.message; msg.style.display = 'block'; }
-      }; r.readAsText(f); e.target.value = '';
+          msg.textContent = 'Data berhasil dipulihkan.';
+          msg.style.display = 'block';
+          render();
+        } catch (err) {
+          msg.textContent = 'Gagal: ' + err.message;
+          msg.style.display = 'block';
+        }
+      };
+      r.readAsText(f);
+      e.target.value = '';
     }
+
     function render() {
       actorName.textContent = localStorage.getItem('kar_v0_actor') || 'Petugas Pos';
-      let b = 0; KEYS.forEach(k => b += (localStorage.getItem(k)||'').length * 2);
-      storageKB.textContent = Math.max(1, Math.round(b/1024)) + ' KB';
+      const v = readK('kar_v0_vehicles', []);
+      const d = readK('kar_v0_deliveries', []);
+      const g = readK('kar_v0_guests', []);
+      sVeh.textContent = v.filter(x => !x.cancelled && x.status === 'KELUAR').length;
+      sDel.textContent = d.filter(x => !x.cancelled && x.status === 'MENUNGGU').length;
+      sGst.textContent = g.filter(x => !x.cancelled && x.status === 'DIDALAM').length;
+      let b = 0; KEYS.forEach(k => b += (localStorage.getItem(k) || '').length * 2);
+      storageKB.textContent = Math.max(1, Math.round(b / 1024)) + ' KB';
     }
+
     document.addEventListener('pointerdown', e => {
-      const btn = e.target.closest('.btn'); if (!btn) return;
-      const r = btn.getBoundingClientRect(), s = Math.max(r.width, r.height);
+      const el = e.target.closest('.app-tile, .btn, .nav-item'); if (!el) return;
+      const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height);
       const sp = document.createElement('span'); sp.className = 'ripple';
-      sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
-      btn.appendChild(sp); sp.addEventListener('animationend', () => sp.remove());
+      sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+      el.appendChild(sp);
+      sp.addEventListener('animationend', () => sp.remove());
       if (navigator.vibrate) navigator.vibrate(10);
     });
+
     render();
   </script>
 </body>
